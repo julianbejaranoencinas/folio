@@ -1,0 +1,65 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Expo & React Native generated folders
+.expo/
+.expo-shared/
+dist/
+web-build/
+android/
+ios/
+
+# Build outputs & signing secrets (NEVER commit!)
+*.apk
+*.aab
+*.ipa
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.pem
+*.crt
+*.mobileprovision
+key.properties
+local.properties
+google-services.json
+GoogleService-Info.plist
+service-account*.json
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Personal financial backups & local databases (NEVER commit!)
+*.json.backup
+*backup*.json
+*folio-backup*.json
+*export*.json
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Logs & caches
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log
+.eslintcache
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
