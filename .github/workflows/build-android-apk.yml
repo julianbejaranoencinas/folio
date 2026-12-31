@@ -65,7 +65,7 @@ jobs:
           cd dist && sha256sum Folio-v1.0.0.apk > Folio-v1.0.0.apk.sha256
 
       - name: Subir APK como artifact descargable
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Folio-Android-APK
           path: |
