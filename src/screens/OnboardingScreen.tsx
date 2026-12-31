@@ -11,11 +11,22 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Check, Search } from 'lucide-react-native';
+import { Check, Search, ShieldCheck } from 'lucide-react-native';
 import { ACCOUNT_TYPE_LABELS, ACCOUNT_TYPES } from '../constants/categories';
 import { CURRENCIES, getCurrencyMeta } from '../constants/currencies';
 import { useApp } from '../context/AppContext';
-import { Chip, InkButton, LedgerRow, PaperCard, SectionHeader } from '../components/InkPrimitives';
+import {
+  AmountText,
+  Chip,
+  DoubleRule,
+  FolioSeal,
+  InkButton,
+  InkTile,
+  LedgerRow,
+  PaperCard,
+  SectionHeader,
+  StampBadge,
+} from '../components/InkPrimitives';
 import { monoNum, RADIUS, TYPO } from '../theme/paper';
 import { AccountType } from '../types/finance';
 import { parseDecimalInput } from '../utils/format';
@@ -42,6 +53,11 @@ export function OnboardingScreen() {
         c.region.toLowerCase().includes(q)
     );
   }, [search]);
+
+  const previewAmount = useMemo(() => {
+    const parsed = balanceInput.trim() === '' ? 0 : parseDecimalInput(balanceInput);
+    return Number.isFinite(parsed) ? parsed : 0;
+  }, [balanceInput]);
 
   const handleNext = () => {
     setAccountCurrency(baseCurrency);
@@ -86,15 +102,64 @@ export function OnboardingScreen() {
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <View style={[styles.header, { borderBottomColor: colors.rule }]}>
-          <Text style={[styles.kicker, { color: colors.muted }]}>
-            PASO {step} DE 2 · CONFIGURACIÓN INICIAL
-          </Text>
-          <Text style={[styles.brand, { color: colors.ink }]}>Folio</Text>
-          <Text style={[styles.subtitle, { color: colors.muted }]}>
+        {/* Editorial Passbook Masthead */}
+        <View style={styles.header}>
+          <View style={styles.mastheadRow}>
+            <FolioSeal colors={colors} size={46} />
+            <View style={styles.mastheadText}>
+              <Text style={[styles.kicker, { color: colors.brass }]}>
+                LIBRETA CONTABLE PERSONAL · APERTURA
+              </Text>
+              <Text style={[styles.brand, { color: colors.ink }]}>Folio</Text>
+            </View>
+          </View>
+
+          <DoubleRule colors={colors} style={styles.mastheadRule} />
+
+          {/* Stamped 2-step indicator */}
+          <View style={styles.stepsBar}>
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => setStep(1)}
+              style={[
+                styles.stepBox,
+                {
+                  borderColor: step === 1 ? colors.borderStrong : colors.rule,
+                  backgroundColor: step === 1 ? colors.surface : colors.surfaceAlt,
+                  borderBottomWidth: step === 1 ? 2.5 : 1,
+                },
+              ]}
+            >
+              <Text style={[styles.stepNum, { color: step === 1 ? colors.brass : colors.muted }]}>
+                01
+              </Text>
+              <Text style={[styles.stepLabel, { color: step === 1 ? colors.ink : colors.muted }]}>
+                MONEDA BASE
+              </Text>
+            </TouchableOpacity>
+            <View
+              style={[
+                styles.stepBox,
+                {
+                  borderColor: step === 2 ? colors.borderStrong : colors.rule,
+                  backgroundColor: step === 2 ? colors.surface : colors.surfaceAlt,
+                  borderBottomWidth: step === 2 ? 2.5 : 1,
+                },
+              ]}
+            >
+              <Text style={[styles.stepNum, { color: step === 2 ? colors.brass : colors.muted }]}>
+                02
+              </Text>
+              <Text style={[styles.stepLabel, { color: step === 2 ? colors.ink : colors.muted }]}>
+                PRIMERA CUENTA
+              </Text>
+            </View>
+          </View>
+
+          <Text style={[styles.subtitle, { color: colors.inkSoft }]}>
             {step === 1
-              ? 'Elige tu moneda principal. Podrás manejar otras monedas y ajustar tasas cuando quieras.'
-              : 'Crea tu primera cuenta para empezar a registrar movimientos en tu libro contable.'}
+              ? 'Elige la divisa principal en la que consolidaremos tu patrimonio. Luego podrás sumar cuentas en otras monedas.'
+              : 'Registra la primera hoja de tu libreta: elige su tipo y anota el saldo con el que arrancas hoy.'}
           </Text>
         </View>
 
@@ -104,14 +169,17 @@ export function OnboardingScreen() {
               <View
                 style={[
                   styles.searchBox,
-                  { backgroundColor: colors.surface, borderColor: colors.rule },
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: colors.borderStrong,
+                  },
                 ]}
               >
                 <Search size={16} color={colors.muted} />
                 <TextInput
                   value={search}
                   onChangeText={setSearch}
-                  placeholder="Buscar moneda (ej. BOB, USD, EUR, MXN...)"
+                  placeholder="Buscar divisa (BOB, USD, EUR, MXN...)"
                   placeholderTextColor={colors.muted}
                   style={[styles.searchInput, { color: colors.ink }]}
                   autoCapitalize="characters"
@@ -120,31 +188,63 @@ export function OnboardingScreen() {
             </View>
 
             <ScrollView contentContainerStyle={styles.listContent}>
-              <PaperCard colors={colors}>
-                <SectionHeader title="Monedas disponibles" colors={colors} />
+              <PaperCard colors={colors} accentTone="accent">
+                <SectionHeader
+                  title="Registro de monedas"
+                  subtitle={`${filteredCurrencies.length} divisas disponibles`}
+                  colors={colors}
+                  accentTone="accent"
+                />
                 {filteredCurrencies.map((cur, index) => {
                   const selected = cur.code === baseCurrency;
                   return (
                     <LedgerRow
                       key={cur.code}
-                      title={`${cur.code} — ${cur.name}`}
-                      subtitle={`${cur.region} · Símbolo: ${cur.symbol}`}
+                      title={cur.name}
+                      subtitle={`${cur.code} · Referencia local disponible`}
                       colors={colors}
+                      striped={!selected && index % 2 === 1}
                       last={index === filteredCurrencies.length - 1}
                       onPress={() => setBaseCurrency(cur.code)}
+                      leading={
+                        <InkTile
+                          colors={colors}
+                          tone={selected ? 'brass' : 'muted'}
+                          size={38}
+                        >
+                          <Text
+                            style={[
+                              styles.symbolTile,
+                              { color: selected ? colors.brass : colors.inkSoft },
+                            ]}
+                          >
+                            {cur.symbol}
+                          </Text>
+                        </InkTile>
+                      }
+                      metaBadge={
+                        <StampBadge
+                          label={cur.region}
+                          colors={colors}
+                          tone={cur.region === 'LATAM' ? 'income' : 'accent'}
+                        />
+                      }
                       right={
                         selected ? (
                           <View
                             style={[
                               styles.checkBadge,
-                              { backgroundColor: colors.inverseBg },
+                              {
+                                backgroundColor: colors.inverseBg,
+                                borderColor: colors.borderStrong,
+                              },
                             ]}
                           >
                             <Check size={14} color={colors.inverseInk} />
                           </View>
                         ) : (
                           <Text style={[styles.codeMono, { color: colors.muted }]}>
-                            {cur.symbol}
+                            {cur.code}
                           </Text>
                         )
                       }
@@ -164,7 +264,7 @@ export function OnboardingScreen() {
             <View
               style={[
                 styles.footer,
-                { borderTopColor: colors.rule, backgroundColor: colors.bg },
+                { borderTopColor: colors.borderStrong, backgroundColor: colors.surface },
               ]}
             >
               <InkButton
@@ -177,62 +277,110 @@ export function OnboardingScreen() {
         ) : (
           <>
             <ScrollView contentContainerStyle={styles.formContent}>
-              <PaperCard colors={colors} style={styles.formCard}>
-                <Text style={[styles.fieldLabel, { color: colors.muted }]}>
-                  NOMBRE DE LA CUENTA
-                </Text>
-                <TextInput
-                  value={accountName}
-                  onChangeText={setAccountName}
-                  placeholder="Ej. Efectivo, Banco Unión, Billetera..."
-                  placeholderTextColor={colors.muted}
-                  style={[
-                    styles.input,
-                    {
-                      color: colors.ink,
-                      borderColor: colors.rule,
-                      backgroundColor: colors.bg,
-                    },
-                  ]}
-                />
-
-                <Text style={[styles.fieldLabel, styles.fieldSpacer, { color: colors.muted }]}>
-                  TIPO DE CUENTA
-                </Text>
-                <View style={styles.chipWrap}>
-                  {ACCOUNT_TYPES.map((type) => (
-                    <Chip
-                      key={type}
-                      label={ACCOUNT_TYPE_LABELS[type]}
-                      selected={accountType === type}
-                      onPress={() => setAccountType(type)}
+              {/* Live Passbook Preview Ticket */}
+              <PaperCard colors={colors} accentTone="income">
+                <View style={styles.previewInner}>
+                  <View style={styles.previewTop}>
+                    <Text style={[styles.previewKicker, { color: colors.muted }]}>
+                      VISTA PREVIA · HOJA N.º 01
+                    </Text>
+                    <StampBadge
+                      label={ACCOUNT_TYPE_LABELS[accountType]}
                       colors={colors}
+                      tone="income"
                     />
-                  ))}
+                  </View>
+                  <Text style={[styles.previewName, { color: colors.ink }]} numberOfLines={1}>
+                    {accountName.trim() || 'Nueva cuenta'}
+                  </Text>
+                  <DoubleRule colors={colors} tone="rule" style={styles.previewRule} />
+                  <View style={styles.previewBalanceRow}>
+                    <Text style={[styles.previewBalLabel, { color: colors.muted }]}>
+                      APERTURA ({accountCurrency})
+                    </Text>
+                    <AmountText
+                      amount={previewAmount}
+                      currency={accountCurrency}
+                      colors={colors}
+                      tone="income"
+                      style={styles.previewAmount}
+                    />
+                  </View>
                 </View>
+              </PaperCard>
 
-                <Text style={[styles.fieldLabel, styles.fieldSpacer, { color: colors.muted }]}>
-                  SALDO INICIAL ({accountCurrency})
-                </Text>
-                <TextInput
-                  value={balanceInput}
-                  onChangeText={setBalanceInput}
-                  keyboardType="decimal-pad"
-                  placeholder="0.00"
-                  placeholderTextColor={colors.muted}
-                  style={[
-                    styles.input,
-                    styles.amountInput,
-                    {
-                      color: colors.ink,
-                      borderColor: colors.rule,
-                      backgroundColor: colors.bg,
-                    },
-                  ]}
+              <PaperCard colors={colors} style={styles.formCard}>
+                <SectionHeader
+                  title="Datos de la cuenta"
+                  colors={colors}
+                  accentTone="brass"
                 />
-                <Text style={[styles.hint, { color: colors.muted }]}>
-                  Todos tus datos se guardan 100% en tu dispositivo, sin cuentas ni servidores externos.
-                </Text>
+                <View style={styles.formInner}>
+                  <Text style={[styles.fieldLabel, { color: colors.muted }]}>
+                    NOMBRE DE LA CUENTA
+                  </Text>
+                  <TextInput
+                    value={accountName}
+                    onChangeText={setAccountName}
+                    placeholder="Ej. Efectivo, Banco Unión, Billetera..."
+                    placeholderTextColor={colors.muted}
+                    style={[
+                      styles.input,
+                      {
+                        color: colors.ink,
+                        borderColor: colors.borderStrong,
+                        backgroundColor: colors.bg,
+                      },
+                    ]}
+                  />
+
+                  <Text style={[styles.fieldLabel, styles.fieldSpacer, { color: colors.muted }]}>
+                    CLASE DE CUENTA
+                  </Text>
+                  <View style={styles.chipWrap}>
+                    {ACCOUNT_TYPES.map((type) => (
+                      <Chip
+                        key={type}
+                        label={ACCOUNT_TYPE_LABELS[type]}
+                        selected={accountType === type}
+                        onPress={() => setAccountType(type)}
+                        colors={colors}
+                      />
+                    ))}
+                  </View>
+
+                  <Text style={[styles.fieldLabel, styles.fieldSpacer, { color: colors.muted }]}>
+                    SALDO INICIAL ({accountCurrency})
+                  </Text>
+                  <TextInput
+                    value={balanceInput}
+                    onChangeText={setBalanceInput}
+                    keyboardType="decimal-pad"
+                    placeholder="0.00"
+                    placeholderTextColor={colors.muted}
+                    style={[
+                      styles.input,
+                      styles.amountInput,
+                      {
+                        color: colors.ink,
+                        borderColor: colors.borderStrong,
+                        backgroundColor: colors.bg,
+                      },
+                    ]}
+                  />
+
+                  <View
+                    style={[
+                      styles.privacyBox,
+                      { backgroundColor: colors.surfaceAlt, borderColor: colors.rule },
+                    ]}
+                  >
+                    <ShieldCheck size={16} color={colors.income} />
+                    <Text style={[styles.hint, { color: colors.inkSoft }]}>
+                      Tus datos viven 100% en tu teléfono (SQLite local). Sin cuentas, anuncios ni servidores externos.
+                    </Text>
+                  </View>
+                </View>
               </PaperCard>
             </ScrollView>
 
@@ -240,16 +388,16 @@ export function OnboardingScreen() {
               style={[
                 styles.footer,
                 styles.footerRow,
-                { borderTopColor: colors.rule, backgroundColor: colors.bg },
+                { borderTopColor: colors.borderStrong, backgroundColor: colors.surface },
               ]}
             >
-              <TouchableOpacity
-                style={[styles.backBtn, { borderColor: colors.rule, backgroundColor: colors.surface }]}
+              <InkButton
+                label="Atrás"
+                variant="outline"
                 onPress={() => setStep(1)}
+                colors={colors}
                 disabled={saving}
-              >
-                <Text style={[styles.backBtnText, { color: colors.ink }]}>Atrás</Text>
-              </TouchableOpacity>
+              />
               <InkButton
                 label={saving ? 'Guardando...' : 'Abrir mi libro'}
                 onPress={handleFinish}
@@ -266,39 +414,71 @@ export function OnboardingScreen() {
 }
 
 const styles = StyleSheet.create({
-  safe: {
-    flex: 1,
-  },
-  flex: {
-    flex: 1,
-  },
+  safe: { flex: 1 },
+  flex: { flex: 1 },
   header: {
-    paddingHorizontal: 20,
-    paddingTop: 28,
-    paddingBottom: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 18,
+    paddingTop: 24,
+    paddingBottom: 12,
+  },
+  mastheadRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  mastheadText: {
+    flex: 1,
   },
   kicker: {
-    fontFamily: TYPO.sans,
-    fontSize: 10,
-    letterSpacing: 1.6,
-    fontWeight: '600',
-    marginBottom: 4,
+    fontFamily: TYPO.mono,
+    fontSize: 9,
+    letterSpacing: 1.5,
+    fontWeight: '700',
+    marginBottom: 2,
   },
   brand: {
     fontFamily: TYPO.serif,
     fontSize: 32,
-    fontWeight: '600',
-    marginBottom: 6,
+    lineHeight: 35,
+    fontWeight: '700',
+  },
+  mastheadRule: {
+    marginTop: 14,
+    marginBottom: 12,
+  },
+  stepsBar: {
+    flexDirection: 'row',
+    gap: 8,
+    marginBottom: 12,
+  },
+  stepBox: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    borderWidth: 1,
+    borderRadius: RADIUS.sm,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  stepNum: {
+    ...monoNum,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  stepLabel: {
+    fontFamily: TYPO.sans,
+    fontSize: 10,
+    letterSpacing: 1.1,
+    fontWeight: '700',
   },
   subtitle: {
-    fontFamily: TYPO.sans,
-    fontSize: 14,
-    lineHeight: 20,
+    fontFamily: TYPO.serif,
+    fontSize: 13.5,
+    lineHeight: 19,
   },
   searchWrap: {
-    paddingHorizontal: 20,
-    paddingTop: 14,
+    paddingHorizontal: 18,
     paddingBottom: 8,
   },
   searchBox: {
@@ -306,6 +486,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     borderWidth: 1,
+    borderBottomWidth: 2,
     borderRadius: RADIUS.sm,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -317,20 +498,27 @@ const styles = StyleSheet.create({
     padding: 0,
   },
   listContent: {
-    paddingHorizontal: 20,
-    paddingTop: 6,
+    paddingHorizontal: 18,
+    paddingTop: 4,
     paddingBottom: 24,
+  },
+  symbolTile: {
+    ...monoNum,
+    fontSize: 12,
+    fontWeight: '700',
   },
   checkBadge: {
     width: 24,
     height: 24,
+    borderWidth: 1,
     borderRadius: RADIUS.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
   codeMono: {
     ...monoNum,
-    fontSize: 13,
+    fontSize: 12,
+    fontWeight: '600',
   },
   emptyWrap: {
     padding: 20,
@@ -341,25 +529,65 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   formContent: {
-    paddingHorizontal: 20,
-    paddingTop: 18,
+    paddingHorizontal: 18,
+    paddingTop: 4,
     paddingBottom: 24,
+    gap: 14,
   },
-  formCard: {
-    padding: 18,
+  previewInner: {
+    padding: 16,
   },
-  fieldLabel: {
-    fontFamily: TYPO.sans,
-    fontSize: 10,
-    letterSpacing: 1.4,
-    fontWeight: '600',
+  previewTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
     marginBottom: 8,
   },
+  previewKicker: {
+    fontFamily: TYPO.mono,
+    fontSize: 9,
+    letterSpacing: 1.2,
+    fontWeight: '700',
+  },
+  previewName: {
+    fontFamily: TYPO.serif,
+    fontSize: 22,
+    fontWeight: '700',
+  },
+  previewRule: {
+    marginVertical: 10,
+  },
+  previewBalanceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  previewBalLabel: {
+    fontFamily: TYPO.mono,
+    fontSize: 10,
+    letterSpacing: 1,
+    fontWeight: '600',
+  },
+  previewAmount: {
+    fontSize: 20,
+  },
+  formCard: {},
+  formInner: {
+    padding: 16,
+  },
+  fieldLabel: {
+    fontFamily: TYPO.mono,
+    fontSize: 10,
+    letterSpacing: 1.2,
+    fontWeight: '700',
+    marginBottom: 7,
+  },
   fieldSpacer: {
-    marginTop: 18,
+    marginTop: 16,
   },
   input: {
     borderWidth: 1,
+    borderBottomWidth: 2,
     borderRadius: RADIUS.sm,
     paddingHorizontal: 12,
     paddingVertical: 11,
@@ -368,8 +596,8 @@ const styles = StyleSheet.create({
   },
   amountInput: {
     ...monoNum,
-    fontSize: 20,
-    fontWeight: '600',
+    fontSize: 22,
+    fontWeight: '700',
     textAlign: 'right',
   },
   chipWrap: {
@@ -377,32 +605,28 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 8,
   },
+  privacyBox: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+    borderWidth: 1,
+    borderRadius: RADIUS.sm,
+    padding: 12,
+    marginTop: 16,
+  },
   hint: {
+    flex: 1,
     fontFamily: TYPO.sans,
     fontSize: 12,
-    lineHeight: 18,
-    marginTop: 14,
+    lineHeight: 17,
   },
   footer: {
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 18,
+    paddingVertical: 13,
+    borderTopWidth: 1.5,
   },
   footerRow: {
     flexDirection: 'row',
     gap: 10,
-  },
-  backBtn: {
-    paddingHorizontal: 18,
-    paddingVertical: 12,
-    borderWidth: 1,
-    borderRadius: RADIUS.sm,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  backBtnText: {
-    fontFamily: TYPO.sans,
-    fontSize: 14,
-    fontWeight: '500',
   },
 });
