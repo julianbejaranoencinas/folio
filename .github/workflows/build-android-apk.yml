@@ -101,6 +101,8 @@ jobs:
           gh release create "$TAG" \
             dist/Folio-v1.0.0.apk \
             dist/Folio-v1.0.0.apk.sha256 \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
             --title "Folio $TAG" \
             --notes "$NOTES" \
             --latest
