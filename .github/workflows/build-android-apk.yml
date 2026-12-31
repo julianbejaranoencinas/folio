@@ -25,7 +25,7 @@ jobs:
           node-version: '20'
 
       - name: Configurar Java 17 (Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -72,3 +72,35 @@ jobs:
             dist/Folio-v1.0.0.apk
             dist/Folio-v1.0.0.apk.sha256
           retention-days: 14
+
+  publish-release:
+    name: Publicar APK en Releases
+    needs: build-apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Descargar APK compilado
+        uses: actions/download-artifact@v4
+        with:
+          name: Folio-Android-APK
+          path: dist
+
+      - name: Publicar Release directo para Android
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v1.0.0-b${{ github.run_number }}
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          NOTES="Build automático de **Folio** (\`${SHORT_SHA}\`, run #${GITHUB_RUN_NUMBER}).
+
+          Descarga **\`Folio-v1.0.0.apk\`** directamente abajo e instálalo en Android (sin descomprimir \`.zip\`).
+
+          Checksum incluido en \`Folio-v1.0.0.apk.sha256\`."
+
+          gh release create "$TAG" \
+            dist/Folio-v1.0.0.apk \
+            dist/Folio-v1.0.0.apk.sha256 \
+            --title "Folio $TAG" \
+            --notes "$NOTES" \
+            --latest
