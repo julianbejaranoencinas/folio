@@ -74,7 +74,7 @@ export function LedgerTabBar({
       ]}
     >
       {renderTab('home', 'INICIO', Home)}
-      {renderTab('ledger', 'LIBRO', BookOpenText)}
+      {renderTab('ledger', 'REGISTRO', BookOpenText)}
 
       <TouchableOpacity
         activeOpacity={0.8}

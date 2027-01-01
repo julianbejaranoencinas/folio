@@ -119,7 +119,7 @@ export function nowIso(): string {
 }
 
 export function formatRelativeSync(iso: string | null): string {
-  if (!iso) return 'Tasas locales de referencia (sin sincronizar)';
+  if (!iso) return 'Tasas de referencia';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return 'Fecha desconocida';
   const day = String(d.getDate()).padStart(2, '0');

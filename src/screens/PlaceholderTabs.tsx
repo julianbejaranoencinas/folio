@@ -23,7 +23,6 @@ import {
   LedgerRow,
   PaperCard,
   SectionHeader,
-  StampBadge,
 } from '../components/InkPrimitives';
 import { SheetScrollView } from '../components/SheetScrollView';
 
@@ -32,28 +31,26 @@ export function PlanPlaceholderScreen() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.header}>
-        <Text style={[styles.kicker, { color: colors.brass }]}>PRÓXIMAMENTE · BLOQUE 4</Text>
+        <Text style={[styles.kicker, { color: colors.brass }]}>PRÓXIMAMENTE</Text>
         <Text style={[styles.title, { color: colors.ink }]}>Planificación</Text>
         <DoubleRule colors={colors} style={styles.rule} />
       </View>
 
       <PaperCard colors={colors} accentTone="brass">
         <SectionHeader
-          title="Módulos en camino"
-          subtitle="Se integrarán sobre tu base SQLite actual"
+          title="Próximamente"
           colors={colors}
           accentTone="brass"
         />
         <LedgerRow
           title="Presupuestos mensuales"
-          subtitle="Límites por categoría con alertas locales al 80% y 100%."
+          subtitle="Límites por categoría con avisos al 80% y 100%."
           colors={colors}
           leading={
             <InkTile colors={colors} tone="expense">
               <Target size={17} color={colors.expense} />
             </InkTile>
           }
-          metaBadge={<StampBadge label="BLOQUE 4" colors={colors} tone="brass" />}
         />
         <LedgerRow
           title="Metas de ahorro"
@@ -87,15 +84,15 @@ export function AnalyticsPlaceholderScreen() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.header}>
-        <Text style={[styles.kicker, { color: colors.accent }]}>PRÓXIMAMENTE · BLOQUE 5</Text>
+        <Text style={[styles.kicker, { color: colors.accent }]}>PRÓXIMAMENTE</Text>
         <Text style={[styles.title, { color: colors.ink }]}>Análisis</Text>
         <DoubleRule colors={colors} style={styles.rule} />
       </View>
 
       <PaperCard colors={colors} accentTone="accent">
         <SectionHeader
-          title="Gráficos editoriales SVG"
-          subtitle="Todos tus apuntes de hoy alimentarán estas vistas"
+          title="Gráficos"
+          subtitle="Resúmenes visuales de tus finanzas"
           colors={colors}
           accentTone="accent"
         />
@@ -108,7 +105,6 @@ export function AnalyticsPlaceholderScreen() {
               <BarChart3 size={17} color={colors.income} />
             </InkTile>
           }
-          metaBadge={<StampBadge label="BLOQUE 5" colors={colors} tone="accent" />}
         />
         <LedgerRow
           title="Desglose por categoría"
@@ -201,8 +197,8 @@ export function QuickSettingsModal({
   };
 
   const themes: Array<{ id: ThemeMode; label: string }> = [
-    { id: 'light', label: 'Papel' },
-    { id: 'dark', label: 'Carbón' },
+    { id: 'light', label: 'Claro' },
+    { id: 'dark', label: 'Oscuro' },
     { id: 'system', label: 'Sistema' },
   ];
 
@@ -246,7 +242,7 @@ export function QuickSettingsModal({
             keyboardShouldPersistTaps="handled"
           >
             <PaperCard colors={colors} accentTone="brass">
-              <SectionHeader title="Apariencia del papel" colors={colors} accentTone="brass" />
+              <SectionHeader title="Apariencia" colors={colors} accentTone="brass" />
               <View style={styles.themeRow}>
                 {themes.map((t) => (
                   <Chip
@@ -263,7 +259,7 @@ export function QuickSettingsModal({
             <PaperCard colors={colors} accentTone="accent">
               <SectionHeader
                 title="Moneda principal"
-                subtitle="Re-ancla el consolidado y las tasas"
+                subtitle="Moneda base para tus totales"
                 colors={colors}
                 accentTone="accent"
               />
@@ -273,7 +269,6 @@ export function QuickSettingsModal({
                   <LedgerRow
                     key={cur.code}
                     title={`${cur.code} — ${cur.name}`}
-                    subtitle={`${cur.region} · Símbolo ${cur.symbol}`}
                     colors={colors}
                     striped={!active && idx % 2 === 1}
                     last={idx === CURRENCIES.length - 1}
@@ -298,7 +293,7 @@ export function QuickSettingsModal({
             <PaperCard colors={colors} accentTone="income">
               <SectionHeader
                 title="Categorías"
-                subtitle="Crea, edita el título e icono, o elimina categorías"
+                subtitle="Crea, edita o elimina categorías"
                 colors={colors}
                 accentTone="income"
               />
@@ -315,20 +310,20 @@ export function QuickSettingsModal({
             <PaperCard colors={colors} accentTone="brass">
               <SectionHeader
                 title="Respaldo"
-                subtitle="Copia completa de tus datos en JSON"
+                subtitle="Copia de seguridad de tus datos"
                 colors={colors}
                 accentTone="brass"
               />
               <View style={styles.backupButtons}>
                 <InkButton
-                  label={backupBusy ? 'Trabajando…' : 'Exportar respaldo JSON'}
+                  label={backupBusy ? 'Trabajando…' : 'Exportar respaldo'}
                   onPress={() => void handleExport()}
                   disabled={backupBusy}
                   colors={colors}
                   variant="primary"
                 />
                 <InkButton
-                  label="Importar respaldo JSON"
+                  label="Importar respaldo"
                   onPress={handleImport}
                   disabled={backupBusy}
                   colors={colors}
@@ -339,10 +334,6 @@ export function QuickSettingsModal({
                 ) : null}
               </View>
             </PaperCard>
-
-            <Text style={[styles.footerNote, { color: colors.muted }]}>
-              El bloqueo biométrico/PIN y la exportación CSV llegarán en el Bloque 6.
-            </Text>
           </SheetScrollView>
         </View>
       </View>
@@ -431,11 +422,5 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.sm,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  footerNote: {
-    fontFamily: TYPO.serif,
-    fontSize: 12,
-    fontStyle: 'italic',
-    textAlign: 'center',
   },
 });

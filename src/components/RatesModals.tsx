@@ -49,7 +49,7 @@ export function RatesBoardModal({
             ]}
           >
             <View>
-              <Text style={[styles.kicker, { color: colors.accent }]}>PIZARRA COMPLETA</Text>
+              <Text style={[styles.kicker, { color: colors.accent }]}>TIPO DE CAMBIO</Text>
               <Text style={[styles.title, { color: colors.ink }]}>
                 1 {settings.baseCurrency} en otras monedas
               </Text>
@@ -74,7 +74,7 @@ export function RatesBoardModal({
                     <LedgerRow
                       key={rate.code}
                       title={`${rate.code} — ${meta.name}`}
-                      subtitle="Toca para editar tasa manual"
+                      subtitle="Toca para editar la tasa"
                       colors={colors}
                       striped={idx % 2 === 1}
                       last={idx === arr.length - 1}
@@ -149,7 +149,7 @@ export function EditRateModal({
               <StampBadge label="MANUAL" colors={colors} tone="brass" />
             </View>
             <Text style={[styles.dialogSub, { color: colors.inkSoft }]}>
-              ¿Cuántos {editingRate?.code} equivalen a 1 {settings.baseCurrency}? Las tasas fijadas manualmente se protegen cuando sincronizas.
+              ¿Cuántos {editingRate?.code} equivalen a 1 {settings.baseCurrency}?
             </Text>
             <TextInput
               value={input}

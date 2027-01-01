@@ -56,7 +56,7 @@ function FolioAppShell() {
         <FolioSeal colors={colors} size={52} />
         <ActivityIndicator color={colors.ink} style={styles.loaderSpin} />
         <Text style={[styles.loadingText, { color: colors.muted }]}>
-          Abriendo tu libro contable...
+          Cargando tus datos...
         </Text>
       </SafeAreaView>
     );
@@ -69,7 +69,7 @@ function FolioAppShell() {
         style={[styles.center, { backgroundColor: colors.bg }]}
       >
         <Text style={[styles.errorTitle, { color: colors.expense }]}>
-          Error de base de datos
+          No se pudieron cargar tus datos
         </Text>
         <Text style={[styles.loadingText, { color: colors.muted }]}>{loadError}</Text>
       </SafeAreaView>

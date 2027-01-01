@@ -129,7 +129,7 @@ export function AccountModal({
           >
             <View>
               <Text style={[styles.kicker, { color: colors.income }]}>
-                {editingAccount ? 'EDITAR LIBRETA' : 'NUEVA LIBRETA'}
+                {editingAccount ? 'EDITAR CUENTA' : 'NUEVA CUENTA'}
               </Text>
               <Text style={[styles.title, { color: colors.ink }]}>
                 {editingAccount ? editingAccount.name : 'Agregar cuenta'}
@@ -229,7 +229,7 @@ export function AccountModal({
                   </>
                 ) : (
                   <Text style={[styles.editHint, { color: colors.muted }]}>
-                    La moneda ({editingAccount.currency}) y el saldo actual se ajustan mediante movimientos para conservar la integridad contable.
+                    La moneda ({editingAccount.currency}) y el saldo se ajustan mediante movimientos.
                   </Text>
                 )}
 
