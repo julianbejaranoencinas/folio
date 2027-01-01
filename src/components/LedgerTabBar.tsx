@@ -5,6 +5,7 @@ import {
   BarChart3,
   BookOpenText,
   Home,
+  LucideIcon,
   Plus,
   Target,
 } from 'lucide-react-native';
@@ -29,7 +30,7 @@ export function LedgerTabBar({
   const renderTab = (
     id: AppTab,
     label: string,
-    Icon: React.ComponentType<{ size?: number; color?: string }>
+    Icon: LucideIcon
   ) => {
     const active = activeTab === id;
     return (
