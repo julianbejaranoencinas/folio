@@ -754,3 +754,296 @@ export async function deleteTemplate(id: string): Promise<void> {
   const db = await getDb();
   await db.runAsync('DELETE FROM templates WHERE id = ?', [id]);
 }
+
+// ---------- Backup (exportar / importar JSON) ----------
+
+export interface FolioBackup {
+  app: 'folio';
+  version: 1;
+  exportedAt: string;
+  settings: AppSettings;
+  exchangeRates: ExchangeRate[];
+  categories: Category[];
+  accounts: Account[];
+  transactions: Transaction[];
+  templates: TemplateItem[];
+}
+
+export interface BackupImportCounts {
+  accounts: number;
+  transactions: number;
+  categories: number;
+  templates: number;
+}
+
+export async function buildBackup(): Promise<FolioBackup> {
+  const db = await getDb();
+  const txRows = await db.getAllAsync<TransactionRow>(
+    'SELECT * FROM transactions ORDER BY date ASC, created_at ASC'
+  );
+  const [settings, exchangeRates, categories, accounts, templates] = await Promise.all([
+    getSettings(),
+    getExchangeRates(),
+    getCategories(),
+    getAccounts(true),
+    getTemplates(),
+  ]);
+  return {
+    app: 'folio',
+    version: 1,
+    exportedAt: nowIso(),
+    settings,
+    exchangeRates,
+    categories,
+    accounts,
+    transactions: txRows.map(mapTransactionRow),
+    templates,
+  };
+}
+
+export async function exportBackupJson(): Promise<string> {
+  return JSON.stringify(await buildBackup(), null, 2);
+}
+
+function isRecord(v: unknown): v is Record<string, unknown> {
+  return typeof v === 'object' && v !== null && !Array.isArray(v);
+}
+
+function reqString(rec: Record<string, unknown>, key: string): string {
+  const v = rec[key];
+  if (typeof v !== 'string' || v.length === 0) throw new Error(`Respaldo inválido: falta "${key}".`);
+  return v;
+}
+
+function optStringOrNull(rec: Record<string, unknown>, key: string): string | null {
+  const v = rec[key];
+  if (v === null || v === undefined) return null;
+  if (typeof v !== 'string') throw new Error(`Respaldo inválido: "${key}" debe ser texto o nulo.`);
+  return v;
+}
+
+function reqNumber(rec: Record<string, unknown>, key: string): number {
+  const v = rec[key];
+  if (typeof v !== 'number' || !Number.isFinite(v)) {
+    throw new Error(`Respaldo inválido: "${key}" debe ser un número.`);
+  }
+  return v;
+}
+
+function optNumberOrNull(rec: Record<string, unknown>, key: string): number | null {
+  const v = rec[key];
+  if (v === null || v === undefined) return null;
+  if (typeof v !== 'number' || !Number.isFinite(v)) {
+    throw new Error(`Respaldo inválido: "${key}" debe ser un número o nulo.`);
+  }
+  return v;
+}
+
+function reqBool(rec: Record<string, unknown>, key: string): boolean {
+  const v = rec[key];
+  if (typeof v !== 'boolean') throw new Error(`Respaldo inválido: "${key}" debe ser verdadero o falso.`);
+  return v;
+}
+
+function reqArray(v: unknown, key: string): unknown[] {
+  if (!Array.isArray(v)) throw new Error(`Respaldo inválido: "${key}" debe ser una lista.`);
+  return v;
+}
+
+const VALID_ACCOUNT_TYPES = new Set<AccountType>(['cash', 'bank', 'debit', 'credit', 'wallet']);
+const VALID_TX_TYPES = new Set<TransactionType>(['income', 'expense', 'transfer']);
+
+function parseBackup(raw: unknown): FolioBackup {
+  if (!isRecord(raw)) throw new Error('Respaldo inválido: se esperaba un objeto JSON.');
+  if (raw.app !== 'folio' || raw.version !== 1) {
+    throw new Error('Este archivo no es un respaldo de Folio (versión 1) válido.');
+  }
+
+  if (!isRecord(raw.settings)) throw new Error('Respaldo inválido: falta "settings".');
+  const s = raw.settings;
+  const themeRaw = reqString(s, 'themeMode');
+  if (!VALID_THEMES.has(themeRaw as ThemeMode)) throw new Error('Respaldo inválido: tema no reconocido.');
+  const settings: AppSettings = {
+    baseCurrency: reqString(s, 'baseCurrency').toUpperCase(),
+    themeMode: themeRaw as ThemeMode,
+    discreetMode: reqBool(s, 'discreetMode'),
+    biometricEnabled: reqBool(s, 'biometricEnabled'),
+    notificationsEnabled: reqBool(s, 'notificationsEnabled'),
+    budgetAlertsEnabled: reqBool(s, 'budgetAlertsEnabled'),
+    onboardingDone: reqBool(s, 'onboardingDone'),
+    lastRatesSync: optStringOrNull(s, 'lastRatesSync'),
+  };
+
+  const exchangeRates: ExchangeRate[] = reqArray(raw.exchangeRates, 'exchangeRates').map((item) => {
+    if (!isRecord(item)) throw new Error('Respaldo inválido: tasa no válida.');
+    const rate = reqNumber(item, 'rateFromBase');
+    if (rate <= 0) throw new Error('Respaldo inválido: una tasa debe ser mayor que cero.');
+    return {
+      code: reqString(item, 'code').toUpperCase(),
+      rateFromBase: rate,
+      isManual: reqBool(item, 'isManual'),
+      updatedAt: reqString(item, 'updatedAt'),
+    };
+  });
+
+  const categories: Category[] = reqArray(raw.categories, 'categories').map((item) => {
+    if (!isRecord(item)) throw new Error('Respaldo inválido: categoría no válida.');
+    const type = reqString(item, 'type');
+    if (type !== 'income' && type !== 'expense') throw new Error('Respaldo inválido: tipo de categoría no reconocido.');
+    return {
+      id: reqString(item, 'id'),
+      name: reqString(item, 'name'),
+      type,
+      icon: reqString(item, 'icon'),
+      colorKey: (reqString(item, 'colorKey') as Category['colorKey']) ?? 'muted',
+      isDefault: reqBool(item, 'isDefault'),
+    };
+  });
+
+  const accounts: Account[] = reqArray(raw.accounts, 'accounts').map((item) => {
+    if (!isRecord(item)) throw new Error('Respaldo inválido: cuenta no válida.');
+    const type = reqString(item, 'type');
+    if (!VALID_ACCOUNT_TYPES.has(type as AccountType)) throw new Error('Respaldo inválido: tipo de cuenta no reconocido.');
+    return {
+      id: reqString(item, 'id'),
+      name: reqString(item, 'name'),
+      type: type as AccountType,
+      currency: reqString(item, 'currency').toUpperCase(),
+      initialBalance: reqNumber(item, 'initialBalance'),
+      currentBalance: reqNumber(item, 'currentBalance'),
+      archived: reqBool(item, 'archived'),
+      createdAt: reqString(item, 'createdAt'),
+    };
+  });
+
+  const accountIds = new Set(accounts.map((a) => a.id));
+  const categoryIds = new Set(categories.map((c) => c.id));
+
+  const transactions: Transaction[] = reqArray(raw.transactions, 'transactions').map((item) => {
+    if (!isRecord(item)) throw new Error('Respaldo inválido: movimiento no válido.');
+    const type = reqString(item, 'type');
+    if (!VALID_TX_TYPES.has(type as TransactionType)) throw new Error('Respaldo inválido: tipo de movimiento no reconocido.');
+    const accountId = reqString(item, 'accountId');
+    const toAccountId = optStringOrNull(item, 'toAccountId');
+    const categoryId = optStringOrNull(item, 'categoryId');
+    if (!accountIds.has(accountId)) throw new Error('Respaldo inválido: un movimiento apunta a una cuenta inexistente.');
+    if (toAccountId !== null && !accountIds.has(toAccountId)) throw new Error('Respaldo inválido: una transferencia apunta a una cuenta inexistente.');
+    if (categoryId !== null && !categoryIds.has(categoryId)) throw new Error('Respaldo inválido: un movimiento apunta a una categoría inexistente.');
+    return {
+      id: reqString(item, 'id'),
+      type: type as TransactionType,
+      amount: reqNumber(item, 'amount'),
+      currency: reqString(item, 'currency').toUpperCase(),
+      accountId,
+      toAccountId,
+      toAmount: optNumberOrNull(item, 'toAmount'),
+      categoryId,
+      note: typeof item.note === 'string' ? item.note : '',
+      tags: typeof item.tags === 'string' ? item.tags : '',
+      date: reqString(item, 'date'),
+      createdAt: reqString(item, 'createdAt'),
+    };
+  });
+
+  const templates: TemplateItem[] = reqArray(raw.templates, 'templates').map((item) => {
+    if (!isRecord(item)) throw new Error('Respaldo inválido: plantilla no válida.');
+    const type = reqString(item, 'type');
+    if (!VALID_TX_TYPES.has(type as TransactionType)) throw new Error('Respaldo inválido: tipo de plantilla no reconocido.');
+    const accountId = reqString(item, 'accountId');
+    const categoryId = optStringOrNull(item, 'categoryId');
+    if (!accountIds.has(accountId)) throw new Error('Respaldo inválido: una plantilla apunta a una cuenta inexistente.');
+    if (categoryId !== null && !categoryIds.has(categoryId)) throw new Error('Respaldo inválido: una plantilla apunta a una categoría inexistente.');
+    return {
+      id: reqString(item, 'id'),
+      title: reqString(item, 'title'),
+      type: type as TransactionType,
+      amount: optNumberOrNull(item, 'amount'),
+      currency: reqString(item, 'currency').toUpperCase(),
+      accountId,
+      categoryId,
+      note: typeof item.note === 'string' ? item.note : '',
+      useCount: reqNumber(item, 'useCount'),
+    };
+  });
+
+  const allIds = [...categories.map((c) => c.id), ...accounts.map((a) => a.id), ...transactions.map((t) => t.id), ...templates.map((t) => t.id)];
+  if (new Set(allIds).size !== allIds.length) throw new Error('Respaldo inválido: hay identificadores duplicados.');
+
+  return {
+    app: 'folio',
+    version: 1,
+    exportedAt: typeof raw.exportedAt === 'string' ? raw.exportedAt : '',
+    settings,
+    exchangeRates,
+    categories,
+    accounts,
+    transactions,
+    templates,
+  };
+}
+
+export async function importBackupJson(rawText: string): Promise<BackupImportCounts> {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawText);
+  } catch {
+    throw new Error('El archivo no es un JSON válido.');
+  }
+  const backup = parseBackup(parsed);
+  const db = await getDb();
+
+  await db.withTransactionAsync(async () => {
+    await db.runAsync('DELETE FROM transactions');
+    await db.runAsync('DELETE FROM templates');
+    await db.runAsync('DELETE FROM budgets');
+    await db.runAsync('DELETE FROM savings_goals');
+    await db.runAsync('DELETE FROM recurring_items');
+    await db.runAsync('DELETE FROM accounts');
+    await db.runAsync('DELETE FROM categories');
+    await db.runAsync('DELETE FROM exchange_rates');
+    await db.runAsync('DELETE FROM settings');
+
+    await updateSettings(backup.settings);
+
+    for (const c of backup.categories) {
+      await db.runAsync(
+        'INSERT INTO categories (id, name, type, icon, color_key, is_default) VALUES (?, ?, ?, ?, ?, ?)',
+        [c.id, c.name, c.type, c.icon, c.colorKey, c.isDefault ? 1 : 0]
+      );
+    }
+    for (const a of backup.accounts) {
+      await db.runAsync(
+        `INSERT INTO accounts (id, name, type, currency, initial_balance, current_balance, archived, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [a.id, a.name, a.type, a.currency, a.initialBalance, a.currentBalance, a.archived ? 1 : 0, a.createdAt]
+      );
+    }
+    for (const r of backup.exchangeRates) {
+      await db.runAsync(
+        'INSERT INTO exchange_rates (code, rate_from_base, is_manual, updated_at) VALUES (?, ?, ?, ?)',
+        [r.code, r.rateFromBase, r.isManual ? 1 : 0, r.updatedAt]
+      );
+    }
+    for (const t of backup.transactions) {
+      await db.runAsync(
+        `INSERT INTO transactions (id, type, amount, currency, account_id, to_account_id, to_amount, category_id, note, tags, date, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [t.id, t.type, t.amount, t.currency, t.accountId, t.toAccountId ?? null, t.toAmount ?? null, t.categoryId ?? null, t.note, t.tags, t.date, t.createdAt]
+      );
+    }
+    for (const t of backup.templates) {
+      await db.runAsync(
+        `INSERT INTO templates (id, title, type, amount, currency, account_id, category_id, note, use_count)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [t.id, t.title, t.type, t.amount ?? null, t.currency, t.accountId, t.categoryId ?? null, t.note, t.useCount]
+      );
+    }
+  });
+
+  return {
+    accounts: backup.accounts.length,
+    transactions: backup.transactions.length,
+    categories: backup.categories.length,
+    templates: backup.templates.length,
+  };
+}

@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useColorScheme } from 'react-native';
 import {
+  BackupImportCounts,
   changeBaseCurrency,
   clearManualExchangeRate,
   createAccount,
@@ -21,6 +22,7 @@ import {
   updateSettings,
   updateTransaction,
 } from '../db/repository';
+import { pickAndImportBackup, shareBackupJson } from '../services/backup';
 import { RateSyncResult, syncExchangeRates } from '../services/exchangeRates';
 import { PAPER_DARK, PAPER_LIGHT, PaperPalette } from '../theme/paper';
 import {
@@ -97,6 +99,8 @@ interface AppContextValue {
   }) => Promise<TemplateItem>;
   markTemplateUsed: (id: string) => Promise<void>;
   removeTemplate: (id: string) => Promise<void>;
+  exportBackup: () => Promise<string>;
+  importBackup: () => Promise<BackupImportCounts | null>;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -322,6 +326,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [refreshAll]
   );
 
+  const exportBackup = useCallback(async () => {
+    return shareBackupJson();
+  }, []);
+
+  const importBackup = useCallback(async () => {
+    const counts = await pickAndImportBackup();
+    if (counts) {
+      await refreshAll();
+    }
+    return counts;
+  }, [refreshAll]);
+
   const value = useMemo<AppContextValue>(
     () => ({
       isReady,
@@ -352,6 +368,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       saveTemplate,
       markTemplateUsed,
       removeTemplate,
+      exportBackup,
+      importBackup,
     }),
     [
       isReady,
@@ -382,6 +400,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       saveTemplate,
       markTemplateUsed,
       removeTemplate,
+      exportBackup,
+      importBackup,
     ]
   );
 
