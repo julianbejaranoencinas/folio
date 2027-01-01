@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
+  ActivityIndicator,
+  Alert,
   Modal,
   ScrollView,
   StyleSheet,
@@ -15,6 +17,7 @@ import { ThemeMode } from '../types/finance';
 import {
   Chip,
   DoubleRule,
+  InkButton,
   InkTile,
   LedgerRow,
   PaperCard,
@@ -139,7 +142,58 @@ export function QuickSettingsModal({
   visible: boolean;
   onClose: () => void;
 }) {
-  const { colors, settings, setThemeMode, selectBaseCurrency } = useApp();
+  const { colors, settings, setThemeMode, selectBaseCurrency, exportBackup, importBackup } =
+    useApp();
+  const [backupBusy, setBackupBusy] = useState(false);
+
+  const handleExport = async () => {
+    try {
+      setBackupBusy(true);
+      const fileName = await exportBackup();
+      Alert.alert(
+        'Respaldo creado',
+        `Se generó ${fileName}. Guárdalo en un lugar seguro: contiene todos tus datos financieros.`
+      );
+    } catch (err) {
+      Alert.alert(
+        'No se pudo exportar',
+        err instanceof Error ? err.message : 'Ocurrió un error al crear el respaldo.'
+      );
+    } finally {
+      setBackupBusy(false);
+    }
+  };
+
+  const runImport = async () => {
+    try {
+      setBackupBusy(true);
+      const counts = await importBackup();
+      if (counts) {
+        Alert.alert(
+          'Respaldo restaurado',
+          `Se importaron ${counts.accounts} cuentas, ${counts.transactions} movimientos, ${counts.categories} categorías y ${counts.templates} plantillas.`
+        );
+      }
+    } catch (err) {
+      Alert.alert(
+        'No se pudo importar',
+        err instanceof Error ? err.message : 'El archivo no es un respaldo válido de Folio.'
+      );
+    } finally {
+      setBackupBusy(false);
+    }
+  };
+
+  const handleImport = () => {
+    Alert.alert(
+      'Restaurar respaldo',
+      'Esto reemplazará TODOS los datos actuales (cuentas, movimientos, ajustes y tasas) por los del archivo elegido. ¿Continuar?',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        { text: 'Continuar', style: 'destructive', onPress: () => void runImport() },
+      ]
+    );
+  };
 
   const themes: Array<{ id: ThemeMode; label: string }> = [
     { id: 'light', label: 'Papel' },
@@ -228,8 +282,36 @@ export function QuickSettingsModal({
               })}
             </PaperCard>
 
+            <PaperCard colors={colors} accentTone="brass">
+              <SectionHeader
+                title="Respaldo"
+                subtitle="Copia completa de tus datos en JSON"
+                colors={colors}
+                accentTone="brass"
+              />
+              <View style={styles.backupButtons}>
+                <InkButton
+                  label={backupBusy ? 'Trabajando…' : 'Exportar respaldo JSON'}
+                  onPress={() => void handleExport()}
+                  disabled={backupBusy}
+                  colors={colors}
+                  variant="primary"
+                />
+                <InkButton
+                  label="Importar respaldo JSON"
+                  onPress={handleImport}
+                  disabled={backupBusy}
+                  colors={colors}
+                  variant="outline"
+                />
+                {backupBusy ? (
+                  <ActivityIndicator color={colors.brass} style={styles.backupSpinner} />
+                ) : null}
+              </View>
+            </PaperCard>
+
             <Text style={[styles.footerNote, { color: colors.muted }]}>
-              Bloqueo biométrico/PIN y exportación/importación JSON y CSV llegarán en el Bloque 6.
+              El bloqueo biométrico/PIN y la exportación CSV llegarán en el Bloque 6.
             </Text>
           </ScrollView>
         </View>
@@ -304,6 +386,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
     padding: 14,
+  },
+  backupButtons: {
+    gap: 10,
+    padding: 14,
+  },
+  backupSpinner: {
+    marginTop: 2,
   },
   checkBadge: {
     width: 24,
