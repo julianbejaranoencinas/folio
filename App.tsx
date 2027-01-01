@@ -8,6 +8,7 @@ import {
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { AccountModal } from './src/components/AccountModal';
+import { CategoryManagerModal } from './src/components/CategoryManagerModal';
 import { FolioSeal } from './src/components/InkPrimitives';
 import { AppTab, LedgerTabBar } from './src/components/LedgerTabBar';
 import { QuickEntryModal } from './src/components/QuickEntryModal';
@@ -38,6 +39,13 @@ function FolioAppShell() {
   const [ratesBoardOpen, setRatesBoardOpen] = useState(false);
   const [editingRate, setEditingRate] = useState<{ code: string; value: number } | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [categoriesOpen, setCategoriesOpen] = useState(false);
+
+  const openCategoriesFromSettings = () => {
+    setSettingsOpen(false);
+    // Espera a que termine de cerrarse la hoja de ajustes antes de abrir la de categorías
+    setTimeout(() => setCategoriesOpen(true), 320);
+  };
 
   if (!isReady) {
     return (
@@ -165,6 +173,12 @@ function FolioAppShell() {
       <QuickSettingsModal
         visible={settingsOpen}
         onClose={() => setSettingsOpen(false)}
+        onOpenCategories={openCategoriesFromSettings}
+      />
+
+      <CategoryManagerModal
+        visible={categoriesOpen}
+        onClose={() => setCategoriesOpen(false)}
       />
     </SafeAreaView>
   );

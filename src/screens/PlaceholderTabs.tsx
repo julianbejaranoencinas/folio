@@ -139,9 +139,11 @@ export function AnalyticsPlaceholderScreen() {
 export function QuickSettingsModal({
   visible,
   onClose,
+  onOpenCategories,
 }: {
   visible: boolean;
   onClose: () => void;
+  onOpenCategories: () => void;
 }) {
   const { colors, settings, setThemeMode, selectBaseCurrency, exportBackup, importBackup } =
     useApp();
@@ -286,6 +288,23 @@ export function QuickSettingsModal({
                   />
                 );
               })}
+            </PaperCard>
+
+            <PaperCard colors={colors} accentTone="income">
+              <SectionHeader
+                title="Categorías"
+                subtitle="Crea, edita el título e icono, o elimina categorías"
+                colors={colors}
+                accentTone="income"
+              />
+              <View style={styles.backupButtons}>
+                <InkButton
+                  label="Administrar categorías"
+                  onPress={onOpenCategories}
+                  colors={colors}
+                  variant="outline"
+                />
+              </View>
             </PaperCard>
 
             <PaperCard colors={colors} accentTone="brass">

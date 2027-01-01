@@ -1,27 +1,126 @@
 import React from 'react';
 import {
   ArrowLeftRight,
+  Baby,
   Banknote,
+  Bike,
+  Book,
   BookOpen,
   Briefcase,
+  Building2,
   Bus,
+  Camera,
+  Car,
+  Clapperboard,
   Coffee,
   CreditCard,
+  Dog,
+  Droplet,
+  Dumbbell,
   FileText,
+  Film,
+  Fuel,
+  Gamepad2,
   Gift,
+  GraduationCap,
+  HandCoins,
+  Heart,
   HeartPulse,
   Home,
   Landmark,
   Laptop,
+  LucideIcon,
+  Music,
+  Palette,
+  PartyPopper,
+  PawPrint,
+  PiggyBank,
+  Pill,
+  Plane,
   PlusCircle,
+  Popcorn,
+  Receipt,
   Repeat,
+  Scissors,
+  Shirt,
   ShoppingBag,
   ShoppingBasket,
   Smartphone,
+  Sparkles,
+  Stethoscope,
   Tag,
+  Train,
+  TrendingUp,
+  Users,
   Utensils,
+  UtensilsCrossed,
+  Wallet,
+  Wifi,
+  Wrench,
+  Zap,
 } from 'lucide-react-native';
 import { AccountType } from '../types/finance';
+
+const CATEGORY_ICON_COMPONENTS: Record<string, LucideIcon> = {
+  Utensils,
+  ShoppingBasket,
+  Bus,
+  Home,
+  HeartPulse,
+  Repeat,
+  BookOpen,
+  Coffee,
+  ShoppingBag,
+  FileText,
+  Briefcase,
+  Laptop,
+  Tag,
+  Gift,
+  PlusCircle,
+  UtensilsCrossed,
+  Car,
+  Fuel,
+  Plane,
+  Train,
+  Bike,
+  Smartphone,
+  Wifi,
+  Zap,
+  Droplet,
+  Shirt,
+  Scissors,
+  Dumbbell,
+  Gamepad2,
+  Music,
+  Film,
+  Camera,
+  Palette,
+  Wrench,
+  Stethoscope,
+  Pill,
+  Baby,
+  PawPrint,
+  Dog,
+  GraduationCap,
+  Receipt,
+  Banknote,
+  PiggyBank,
+  TrendingUp,
+  Wallet,
+  CreditCard,
+  HandCoins,
+  Landmark,
+  Building2,
+  Sparkles,
+  PartyPopper,
+  Book,
+  Heart,
+  Users,
+  Popcorn,
+  Clapperboard,
+  // Alias histórico usado por transferencias
+  Transfer: ArrowLeftRight,
+};
 
 export function CategoryGlyph({
   name,
@@ -32,40 +131,8 @@ export function CategoryGlyph({
   color: string;
   size?: number;
 }) {
-  switch (name) {
-    case 'Utensils':
-      return <Utensils size={size} color={color} />;
-    case 'ShoppingBasket':
-      return <ShoppingBasket size={size} color={color} />;
-    case 'Bus':
-      return <Bus size={size} color={color} />;
-    case 'Home':
-      return <Home size={size} color={color} />;
-    case 'HeartPulse':
-      return <HeartPulse size={size} color={color} />;
-    case 'Repeat':
-      return <Repeat size={size} color={color} />;
-    case 'BookOpen':
-      return <BookOpen size={size} color={color} />;
-    case 'Coffee':
-      return <Coffee size={size} color={color} />;
-    case 'ShoppingBag':
-      return <ShoppingBag size={size} color={color} />;
-    case 'Briefcase':
-      return <Briefcase size={size} color={color} />;
-    case 'Laptop':
-      return <Laptop size={size} color={color} />;
-    case 'Tag':
-      return <Tag size={size} color={color} />;
-    case 'Gift':
-      return <Gift size={size} color={color} />;
-    case 'PlusCircle':
-      return <PlusCircle size={size} color={color} />;
-    case 'Transfer':
-      return <ArrowLeftRight size={size} color={color} />;
-    default:
-      return <FileText size={size} color={color} />;
-  }
+  const Icon = CATEGORY_ICON_COMPONENTS[name] ?? FileText;
+  return <Icon size={size} color={color} />;
 }
 
 export function AccountGlyph({

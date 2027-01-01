@@ -1,4 +1,5 @@
 import { getDb } from './database';
+import { CATEGORY_ICON_NAMES } from '../constants/categories';
 import { CURRENCIES, getFallbackRate } from '../constants/currencies';
 import {
   Account,
@@ -313,6 +314,134 @@ export async function getCategories(): Promise<Category[]> {
     colorKey: r.color_key,
     isDefault: r.is_default === 1,
   }));
+}
+
+// ---------- Categories (CRUD) ----------
+
+const MAX_CATEGORY_NAME_LENGTH = 40;
+
+function cleanCategoryName(raw: string): string {
+  const clean = raw.trim().replace(/\s+/g, ' ');
+  if (!clean) throw new Error('Ingresa un título para la categoría.');
+  if (clean.length > MAX_CATEGORY_NAME_LENGTH) {
+    throw new Error(`El título no puede superar ${MAX_CATEGORY_NAME_LENGTH} caracteres.`);
+  }
+  return clean;
+}
+
+function assertValidCategoryIcon(icon: string): void {
+  if (!CATEGORY_ICON_NAMES.includes(icon)) {
+    throw new Error('El icono seleccionado no es válido.');
+  }
+}
+
+async function assertUniqueCategoryName(
+  name: string,
+  type: 'income' | 'expense',
+  excludeId?: string
+): Promise<void> {
+  const db = await getDb();
+  const row = await db.getFirstAsync<{ id: string }>(
+    'SELECT id FROM categories WHERE type = ? AND LOWER(name) = LOWER(?) AND id != ?',
+    [type, name, excludeId ?? '']
+  );
+  if (row) {
+    throw new Error(`Ya existe una categoría llamada "${name}" en este tipo.`);
+  }
+}
+
+export async function createCategory(input: {
+  name: string;
+  type: 'income' | 'expense';
+  icon: string;
+}): Promise<Category> {
+  if (input.type !== 'income' && input.type !== 'expense') {
+    throw new Error('Tipo de categoría no válido.');
+  }
+  const cleanName = cleanCategoryName(input.name);
+  assertValidCategoryIcon(input.icon);
+  await assertUniqueCategoryName(cleanName, input.type);
+
+  const category: Category = {
+    id: generateId('cat'),
+    name: cleanName,
+    type: input.type,
+    icon: input.icon,
+    colorKey: input.type === 'income' ? 'income' : 'expense',
+    isDefault: false,
+  };
+
+  const db = await getDb();
+  await db.runAsync(
+    'INSERT INTO categories (id, name, type, icon, color_key, is_default) VALUES (?, ?, ?, ?, ?, 0)',
+    [category.id, category.name, category.type, category.icon, category.colorKey]
+  );
+  return category;
+}
+
+export async function updateCategory(
+  id: string,
+  patch: { name?: string; icon?: string }
+): Promise<void> {
+  const db = await getDb();
+  const existing = await db.getFirstAsync<CategoryRow>(
+    'SELECT * FROM categories WHERE id = ?',
+    [id]
+  );
+  if (!existing) throw new Error('Categoría no encontrada.');
+
+  const nextName = patch.name !== undefined ? cleanCategoryName(patch.name) : existing.name;
+  const nextIcon = patch.icon !== undefined ? patch.icon : existing.icon;
+  if (patch.icon !== undefined) assertValidCategoryIcon(patch.icon);
+
+  if (nextName.toLowerCase() !== existing.name.toLowerCase()) {
+    await assertUniqueCategoryName(nextName, existing.type, id);
+  }
+
+  await db.runAsync('UPDATE categories SET name = ?, icon = ? WHERE id = ?', [
+    nextName,
+    nextIcon,
+    id,
+  ]);
+}
+
+export interface CategoryUsage {
+  transactions: number;
+  templates: number;
+}
+
+export async function getCategoryUsage(id: string): Promise<CategoryUsage> {
+  const db = await getDb();
+  const txRow = await db.getFirstAsync<{ cnt: number }>(
+    'SELECT COUNT(*) as cnt FROM transactions WHERE category_id = ?',
+    [id]
+  );
+  const tplRow = await db.getFirstAsync<{ cnt: number }>(
+    'SELECT COUNT(*) as cnt FROM templates WHERE category_id = ?',
+    [id]
+  );
+  return {
+    transactions: txRow?.cnt ?? 0,
+    templates: tplRow?.cnt ?? 0,
+  };
+}
+
+export async function deleteCategory(id: string): Promise<CategoryUsage> {
+  const db = await getDb();
+  const existing = await db.getFirstAsync<{ id: string }>(
+    'SELECT id FROM categories WHERE id = ?',
+    [id]
+  );
+  if (!existing) throw new Error('Categoría no encontrada.');
+
+  const usage = await getCategoryUsage(id);
+  await db.withTransactionAsync(async () => {
+    await db.runAsync('UPDATE transactions SET category_id = NULL WHERE category_id = ?', [id]);
+    await db.runAsync('UPDATE templates SET category_id = NULL WHERE category_id = ?', [id]);
+    await db.runAsync('UPDATE recurring_items SET category_id = NULL WHERE category_id = ?', [id]);
+    await db.runAsync('DELETE FROM categories WHERE id = ?', [id]);
+  });
+  return usage;
 }
 
 export async function getAccounts(includeArchived = false): Promise<Account[]> {
