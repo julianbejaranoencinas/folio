@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -25,6 +25,7 @@ import {
   SectionHeader,
   StampBadge,
 } from '../components/InkPrimitives';
+import { SheetScrollView } from '../components/SheetScrollView';
 
 export function PlanPlaceholderScreen() {
   const { colors } = useApp();
@@ -149,13 +150,6 @@ export function QuickSettingsModal({
     useApp();
   const insets = useSafeAreaInsets();
   const [backupBusy, setBackupBusy] = useState(false);
-  const scrollRef = useRef<ScrollView>(null);
-  const [openCount, setOpenCount] = useState(0);
-
-  // Cada vez que se abre la hoja, remontamos el scroll para que empiece arriba.
-  useEffect(() => {
-    if (visible) setOpenCount((n) => n + 1);
-  }, [visible]);
 
   const handleExport = async () => {
     try {
@@ -213,12 +207,7 @@ export function QuickSettingsModal({
   ];
 
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      transparent
-      onShow={() => scrollRef.current?.scrollTo({ y: 0, animated: false })}
-    >
+    <Modal visible={visible} animationType="slide" transparent>
       <View style={styles.backdrop}>
         <View
           style={[
@@ -251,10 +240,8 @@ export function QuickSettingsModal({
             </TouchableOpacity>
           </View>
 
-          <ScrollView
-            key={openCount}
-            ref={scrollRef}
-            style={styles.sheetScroll}
+          <SheetScrollView
+            visible={visible}
             contentContainerStyle={styles.modalScroll}
             keyboardShouldPersistTaps="handled"
           >
@@ -356,7 +343,7 @@ export function QuickSettingsModal({
             <Text style={[styles.footerNote, { color: colors.muted }]}>
               El bloqueo biométrico/PIN y la exportación CSV llegarán en el Bloque 6.
             </Text>
-          </ScrollView>
+          </SheetScrollView>
         </View>
       </View>
     </Modal>
@@ -398,9 +385,6 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: RADIUS.lg,
     borderTopRightRadius: RADIUS.lg,
     overflow: 'hidden',
-  },
-  sheetScroll: {
-    flexShrink: 1,
   },
   modalHeader: {
     flexDirection: 'row',

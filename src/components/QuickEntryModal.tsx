@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Modal,
@@ -40,6 +40,7 @@ import {
 } from '../utils/format';
 import { CategoryGlyph } from './CategoryIcon';
 import { InkButton, PaperCard, StampBadge } from './InkPrimitives';
+import { SheetScrollView } from './SheetScrollView';
 
 const CALC_ROWS: string[][] = [
   ['7', '8', '9', '÷'],
@@ -82,12 +83,6 @@ export function QuickEntryModal({
     removeTemplate,
   } = useApp();
   const insets = useSafeAreaInsets();
-  const scrollRef = useRef<ScrollView>(null);
-  const [openCount, setOpenCount] = useState(0);
-
-  useEffect(() => {
-    if (visible) setOpenCount((n) => n + 1);
-  }, [visible]);
 
   const [txType, setTxType] = useState<TransactionType>('expense');
   const [expr, setExpr] = useState('0');
@@ -408,12 +403,7 @@ export function QuickEntryModal({
   const currencyMeta = getCurrencyMeta(srcAccount?.currency || settings.baseCurrency);
 
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      transparent
-      onShow={() => scrollRef.current?.scrollTo({ y: 0, animated: false })}
-    >
+    <Modal visible={visible} animationType="slide" transparent>
       <View style={styles.backdrop}>
         <View
           style={[
@@ -469,10 +459,8 @@ export function QuickEntryModal({
             </View>
           </View>
 
-          <ScrollView
-            key={openCount}
-            ref={scrollRef}
-            style={styles.sheetScroll}
+          <SheetScrollView
+            visible={visible}
             contentContainerStyle={styles.scrollBody}
             keyboardShouldPersistTaps="handled"
           >
@@ -885,7 +873,7 @@ export function QuickEntryModal({
                 ) : null}
               </View>
             ) : null}
-          </ScrollView>
+          </SheetScrollView>
 
           <View
             style={[
@@ -925,9 +913,6 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: RADIUS.lg,
     borderTopRightRadius: RADIUS.lg,
     overflow: 'hidden',
-  },
-  sheetScroll: {
-    flexShrink: 1,
   },
   header: {
     flexDirection: 'row',

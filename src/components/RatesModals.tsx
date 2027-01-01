@@ -1,8 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Modal,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -16,6 +15,7 @@ import { useApp } from '../context/AppContext';
 import { monoNum, RADIUS, TYPO } from '../theme/paper';
 import { formatRate, parseDecimalInput } from '../utils/format';
 import { InkButton, LedgerRow, PaperCard, StampBadge } from './InkPrimitives';
+import { SheetScrollView } from './SheetScrollView';
 
 export function RatesBoardModal({
   visible,
@@ -28,20 +28,9 @@ export function RatesBoardModal({
 }) {
   const { colors, settings, rates } = useApp();
   const insets = useSafeAreaInsets();
-  const scrollRef = useRef<ScrollView>(null);
-  const [openCount, setOpenCount] = useState(0);
-
-  useEffect(() => {
-    if (visible) setOpenCount((n) => n + 1);
-  }, [visible]);
 
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      transparent
-      onShow={() => scrollRef.current?.scrollTo({ y: 0, animated: false })}
-    >
+    <Modal visible={visible} animationType="slide" transparent>
       <View style={styles.backdrop}>
         <View
           style={[
@@ -75,12 +64,7 @@ export function RatesBoardModal({
               <X size={18} color={colors.ink} />
             </TouchableOpacity>
           </View>
-          <ScrollView
-            key={openCount}
-            ref={scrollRef}
-            style={styles.sheetScroll}
-            contentContainerStyle={styles.listScroll}
-          >
+          <SheetScrollView visible={visible} contentContainerStyle={styles.listScroll}>
             <PaperCard colors={colors} accentTone="accent">
               {rates
                 .filter((r) => r.code !== settings.baseCurrency)
@@ -119,7 +103,7 @@ export function RatesBoardModal({
                   );
                 })}
             </PaperCard>
-          </ScrollView>
+          </SheetScrollView>
         </View>
       </View>
     </Modal>
@@ -225,9 +209,6 @@ const styles = StyleSheet.create({
     borderTopWidth: 2,
     borderTopLeftRadius: RADIUS.lg,
     borderTopRightRadius: RADIUS.lg,
-  },
-  sheetScroll: {
-    flexShrink: 1,
   },
   header: {
     flexDirection: 'row',

@@ -1,8 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   Modal,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -18,6 +17,7 @@ import { RADIUS, TYPO } from '../theme/paper';
 import { Category } from '../types/finance';
 import { CategoryGlyph } from './CategoryIcon';
 import { Chip, InkButton, InkTile, LedgerRow, PaperCard, SectionHeader } from './InkPrimitives';
+import { SheetScrollView } from './SheetScrollView';
 
 type CategoryType = 'expense' | 'income';
 
@@ -37,12 +37,6 @@ export function CategoryManagerModal({
   const [name, setName] = useState('');
   const [icon, setIcon] = useState('FileText');
   const [saving, setSaving] = useState(false);
-  const scrollRef = useRef<ScrollView>(null);
-  const [openCount, setOpenCount] = useState(0);
-
-  useEffect(() => {
-    if (visible) setOpenCount((n) => n + 1);
-  }, [visible]);
 
   useEffect(() => {
     if (!visible) {
@@ -186,7 +180,6 @@ export function CategoryManagerModal({
       animationType="slide"
       transparent
       onRequestClose={onClose}
-      onShow={() => scrollRef.current?.scrollTo({ y: 0, animated: false })}
     >
       <View style={styles.backdrop}>
         <View
@@ -221,10 +214,8 @@ export function CategoryManagerModal({
             </TouchableOpacity>
           </View>
 
-          <ScrollView
-            key={openCount}
-            ref={scrollRef}
-            style={styles.sheetScroll}
+          <SheetScrollView
+            visible={visible}
             contentContainerStyle={styles.scroll}
             keyboardShouldPersistTaps="handled"
           >
@@ -414,7 +405,7 @@ export function CategoryManagerModal({
                 </PaperCard>
               </>
             )}
-          </ScrollView>
+          </SheetScrollView>
         </View>
       </View>
     </Modal>
@@ -434,9 +425,6 @@ const styles = StyleSheet.create({
     borderTopWidth: 2,
     borderTopLeftRadius: RADIUS.lg,
     borderTopRightRadius: RADIUS.lg,
-  },
-  sheetScroll: {
-    flexShrink: 1,
   },
   header: {
     flexDirection: 'row',
