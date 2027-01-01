@@ -3,7 +3,6 @@ import {
   Alert,
   KeyboardAvoidingView,
   Platform,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
@@ -11,6 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Check, Search, ShieldCheck } from 'lucide-react-native';
 import { ACCOUNT_TYPE_LABELS, ACCOUNT_TYPES } from '../constants/categories';
 import { CURRENCIES, getCurrencyMeta } from '../constants/currencies';
@@ -97,7 +97,10 @@ export function OnboardingScreen() {
   const baseMeta = getCurrencyMeta(baseCurrency);
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]}>
+    <SafeAreaView
+      edges={['top', 'left', 'right']}
+      style={[styles.safe, { backgroundColor: colors.bg }]}
+    >
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

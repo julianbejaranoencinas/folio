@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { Archive, X } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ACCOUNT_TYPE_LABELS, ACCOUNT_TYPES } from '../constants/categories';
 import { CURRENCIES } from '../constants/currencies';
 import { useApp } from '../context/AppContext';
@@ -28,6 +29,7 @@ export function AccountModal({
   onClose: () => void;
 }) {
   const { colors, settings, accounts, addAccount, editAccount } = useApp();
+  const insets = useSafeAreaInsets();
 
   const [name, setName] = useState('');
   const [type, setType] = useState<AccountType>('bank');
@@ -111,7 +113,11 @@ export function AccountModal({
         <View
           style={[
             styles.sheet,
-            { backgroundColor: colors.bg, borderColor: colors.borderStrong },
+            {
+              backgroundColor: colors.bg,
+              borderColor: colors.borderStrong,
+              paddingBottom: insets.bottom,
+            },
           ]}
         >
           <View
