@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Check, Search, ShieldCheck } from 'lucide-react-native';
+import { Check, Search } from 'lucide-react-native';
 import { ACCOUNT_TYPE_LABELS, ACCOUNT_TYPES } from '../constants/categories';
 import { CURRENCIES, getCurrencyMeta } from '../constants/currencies';
 import { useApp } from '../context/AppContext';
@@ -111,7 +111,7 @@ export function OnboardingScreen() {
             <FolioSeal colors={colors} size={46} />
             <View style={styles.mastheadText}>
               <Text style={[styles.kicker, { color: colors.brass }]}>
-                LIBRETA CONTABLE PERSONAL · APERTURA
+                CONFIGURACIÓN INICIAL
               </Text>
               <Text style={[styles.brand, { color: colors.ink }]}>Folio</Text>
             </View>
@@ -137,7 +137,7 @@ export function OnboardingScreen() {
                 01
               </Text>
               <Text style={[styles.stepLabel, { color: step === 1 ? colors.ink : colors.muted }]}>
-                MONEDA BASE
+                MONEDA PRINCIPAL
               </Text>
             </TouchableOpacity>
             <View
@@ -161,8 +161,8 @@ export function OnboardingScreen() {
 
           <Text style={[styles.subtitle, { color: colors.inkSoft }]}>
             {step === 1
-              ? 'Elige la divisa principal en la que consolidaremos tu patrimonio. Luego podrás sumar cuentas en otras monedas.'
-              : 'Registra la primera hoja de tu libreta: elige su tipo y anota el saldo con el que arrancas hoy.'}
+              ? 'Elige tu moneda principal. Podrás agregar cuentas en otras monedas más adelante.'
+              : 'Registra tu primera cuenta: elige su tipo y anota el saldo inicial.'}
           </Text>
         </View>
 
@@ -204,7 +204,6 @@ export function OnboardingScreen() {
                     <LedgerRow
                       key={cur.code}
                       title={cur.name}
-                      subtitle={`${cur.code} · Referencia local disponible`}
                       colors={colors}
                       striped={!selected && index % 2 === 1}
                       last={index === filteredCurrencies.length - 1}
@@ -285,7 +284,7 @@ export function OnboardingScreen() {
                 <View style={styles.previewInner}>
                   <View style={styles.previewTop}>
                     <Text style={[styles.previewKicker, { color: colors.muted }]}>
-                      VISTA PREVIA · HOJA N.º 01
+                      VISTA PREVIA
                     </Text>
                     <StampBadge
                       label={ACCOUNT_TYPE_LABELS[accountType]}
@@ -299,7 +298,7 @@ export function OnboardingScreen() {
                   <DoubleRule colors={colors} tone="rule" style={styles.previewRule} />
                   <View style={styles.previewBalanceRow}>
                     <Text style={[styles.previewBalLabel, { color: colors.muted }]}>
-                      APERTURA ({accountCurrency})
+                      SALDO INICIAL ({accountCurrency})
                     </Text>
                     <AmountText
                       amount={previewAmount}
@@ -372,17 +371,6 @@ export function OnboardingScreen() {
                     ]}
                   />
 
-                  <View
-                    style={[
-                      styles.privacyBox,
-                      { backgroundColor: colors.surfaceAlt, borderColor: colors.rule },
-                    ]}
-                  >
-                    <ShieldCheck size={16} color={colors.income} />
-                    <Text style={[styles.hint, { color: colors.inkSoft }]}>
-                      Tus datos viven 100% en tu teléfono (SQLite local). Sin cuentas, anuncios ni servidores externos.
-                    </Text>
-                  </View>
                 </View>
               </PaperCard>
             </ScrollView>
@@ -402,7 +390,7 @@ export function OnboardingScreen() {
                 disabled={saving}
               />
               <InkButton
-                label={saving ? 'Guardando...' : 'Abrir mi libro'}
+                label={saving ? 'Guardando...' : 'Comenzar'}
                 onPress={handleFinish}
                 colors={colors}
                 disabled={saving}
@@ -607,21 +595,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 8,
-  },
-  privacyBox: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-    borderWidth: 1,
-    borderRadius: RADIUS.sm,
-    padding: 12,
-    marginTop: 16,
-  },
-  hint: {
-    flex: 1,
-    fontFamily: TYPO.sans,
-    fontSize: 12,
-    lineHeight: 17,
   },
   footer: {
     paddingHorizontal: 18,

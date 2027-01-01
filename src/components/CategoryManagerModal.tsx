@@ -199,7 +199,6 @@ export function CategoryManagerModal({
             ]}
           >
             <View style={styles.headerText}>
-              <Text style={[styles.kicker, { color: colors.brass }]}>CATÁLOGO</Text>
               <Text style={[styles.title, { color: colors.ink }]}>Categorías</Text>
             </View>
             <TouchableOpacity
@@ -296,11 +295,7 @@ export function CategoryManagerModal({
                 <PaperCard colors={colors} accentTone={accentTone}>
                   <SectionHeader
                     title={editing ? 'Editar categoría' : 'Nueva categoría'}
-                    subtitle={
-                      formType === 'income'
-                        ? 'Ingreso · el tipo no se cambia al editar'
-                        : 'Gasto · el tipo no se cambia al editar'
-                    }
+                    subtitle={formType === 'income' ? 'Ingreso' : 'Gasto'}
                     colors={colors}
                     accentTone={accentTone}
                   />
@@ -437,13 +432,6 @@ const styles = StyleSheet.create({
   headerText: {
     flex: 1,
     paddingRight: 12,
-  },
-  kicker: {
-    fontFamily: TYPO.mono,
-    fontSize: 9,
-    letterSpacing: 1.4,
-    fontWeight: '700',
-    marginBottom: 2,
   },
   title: {
     fontFamily: TYPO.serif,

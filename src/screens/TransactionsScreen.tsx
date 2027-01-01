@@ -163,7 +163,7 @@ export function TransactionsScreen({
         <View style={styles.headerTop}>
           <View>
             <Text style={[styles.kicker, { color: colors.brass }]}>
-              LIBRO DIARIO · {filtered.length} ASIENTOS
+              {filtered.length} {filtered.length === 1 ? 'MOVIMIENTO' : 'MOVIMIENTOS'}
             </Text>
             <Text style={[styles.title, { color: colors.ink }]}>Movimientos</Text>
           </View>
@@ -192,7 +192,7 @@ export function TransactionsScreen({
               onPress={onOpenQuickAdd}
             >
               <Plus size={14} color={colors.inverseInk} />
-              <Text style={[styles.addBtnText, { color: colors.inverseInk }]}>ANOTAR</Text>
+              <Text style={[styles.addBtnText, { color: colors.inverseInk }]}>NUEVO</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -355,7 +355,7 @@ export function TransactionsScreen({
             <Text style={[styles.emptySub, { color: colors.muted }]}>
               {hasFilters
                 ? 'Prueba quitando o ajustando tus filtros de búsqueda.'
-                : 'Anota tu primer gasto, ingreso o transferencia para verlo aquí ordenado por fecha.'}
+                : 'Registra tu primer gasto, ingreso o transferencia para verlo aquí.'}
             </Text>
             <InkButton
               label={hasFilters ? 'Limpiar filtros' : 'Registrar movimiento'}

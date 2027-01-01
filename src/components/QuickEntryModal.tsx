@@ -377,7 +377,7 @@ export function QuickEntryModal({
   const handleDelete = () => {
     if (!editingTx) return;
     Alert.alert(
-      'Anular apunte',
+      'Eliminar movimiento',
       '¿Eliminar este movimiento y revertir su impacto en los saldos?',
       [
         { text: 'Cancelar', style: 'cancel' },
@@ -424,7 +424,7 @@ export function QuickEntryModal({
           >
             <View>
               <Text style={[styles.kicker, { color: typeTone }]}>
-                {editingTx ? 'EDITAR ASIENTO' : 'NUEVO ASIENTO CONTABLE'}
+                {editingTx ? 'EDITAR MOVIMIENTO' : 'NUEVO MOVIMIENTO'}
               </Text>
               <Text style={[styles.title, { color: colors.ink }]}>
                 {txType === 'expense'
@@ -501,7 +501,7 @@ export function QuickEntryModal({
             {!editingTx && templates.length > 0 ? (
               <View style={styles.sectionBlock}>
                 <Text style={[styles.microLabel, { color: colors.muted }]}>
-                  PLANTILLAS RÁPIDAS (TOCA PARA RELLENAR · MANTÉN PARA QUITAR)
+                  PLANTILLAS RÁPIDAS
                 </Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
                   {templates.map((tpl) => (
@@ -736,8 +736,8 @@ export function QuickEntryModal({
                         ]}
                       >
                         <Text style={[styles.fxTransferLabel, { color: colors.accent }]}>
-                          RECIBIRÁ EN {dstAccount.currency} (AUTO:{' '}
-                          {formatMoney(autoConvertedToAmount, dstAccount.currency)})
+                          RECIBIRÁ EN {dstAccount.currency} ·{' '}
+                          {formatMoney(autoConvertedToAmount, dstAccount.currency)}
                         </Text>
                         <TextInput
                           value={customToAmount}
@@ -763,7 +763,7 @@ export function QuickEntryModal({
               /* Category Selector with frequent categories first */
               <View style={styles.sectionBlock}>
                 <Text style={[styles.microLabel, { color: colors.muted }]}>
-                  CATEGORÍA {frequentIds.length > 0 ? '(FRECUENTES PRIMERO)' : ''}
+                  CATEGORÍA
                 </Text>
                 <View style={styles.catGrid}>
                   {orderedCategories.map((cat) => {
@@ -856,7 +856,7 @@ export function QuickEntryModal({
                     ]}
                   />
                   <Text style={[styles.checkLabel, { color: colors.inkSoft }]}>
-                    Guardar como plantilla rápida para futuros apuntes
+                    Guardar como plantilla
                   </Text>
                 </TouchableOpacity>
                 {saveAsTemplate ? (
@@ -887,7 +887,7 @@ export function QuickEntryModal({
                   ? 'Guardando...'
                   : editingTx
                     ? 'Actualizar movimiento'
-                    : 'Anotar en el libro'
+                    : 'Guardar movimiento'
               }
               onPress={() => void handleSave()}
               colors={colors}

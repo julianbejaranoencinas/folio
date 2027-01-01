@@ -15,7 +15,6 @@ import {
   Plus,
   RefreshCw,
   Settings,
-  ShieldCheck,
   Sun,
 } from 'lucide-react-native';
 import { ACCOUNT_TYPE_LABELS } from '../constants/categories';
@@ -217,7 +216,7 @@ export function HomeScreen({
                 { borderColor: colors.borderStrong, backgroundColor: colors.surface },
               ]}
               onPress={() => void setThemeMode(isDark ? 'light' : 'dark')}
-              accessibilityLabel="Cambiar tema papel o carbón"
+              accessibilityLabel="Cambiar tema claro u oscuro"
             >
               {isDark ? <Sun size={17} color={colors.brass} /> : <Moon size={17} color={colors.ink} />}
             </TouchableOpacity>
@@ -243,11 +242,6 @@ export function HomeScreen({
             <Text style={[styles.heroLabel, { color: colors.muted }]}>
               PATRIMONIO CONSOLIDADO
             </Text>
-            <StampBadge
-              label={settings.lastRatesSync ? 'EN CACHÉ' : 'REF. LOCAL'}
-              colors={colors}
-              tone={settings.lastRatesSync ? 'income' : 'brass'}
-            />
           </View>
 
           <AmountText
@@ -327,7 +321,7 @@ export function HomeScreen({
       <PaperCard colors={colors} accentTone="income">
         <SectionHeader
           title="Cuentas activas"
-          subtitle="Toca una libreta para editar o archivar"
+          subtitle="Toca una cuenta para editar o archivar"
           colors={colors}
           accentTone="income"
           right={
@@ -410,7 +404,7 @@ export function HomeScreen({
           accentTone="brass"
           right={
             <TouchableOpacity style={styles.linkAction} onPress={onOpenLedger}>
-              <Text style={[styles.linkActionText, { color: colors.brass }]}>VER LIBRO</Text>
+              <Text style={[styles.linkActionText, { color: colors.brass }]}>VER MOVIMIENTOS</Text>
               <ArrowRight size={13} color={colors.brass} />
             </TouchableOpacity>
           }
@@ -418,7 +412,7 @@ export function HomeScreen({
         {recentTx.length === 0 ? (
           <View style={styles.emptyTxBox}>
             <Text style={[styles.emptyTxText, { color: colors.muted }]}>
-              Tu libro contable está listo. Registra tu primer gasto, ingreso o transferencia con el botón + abajo.
+              Registra tu primer gasto, ingreso o transferencia con el botón + de abajo.
             </Text>
             <InkButton
               label="Registrar primer apunte"
@@ -447,8 +441,8 @@ export function HomeScreen({
       {/* Compact Exchange Rate Board */}
       <PaperCard colors={colors} accentTone="accent">
         <SectionHeader
-          title={`Pizarra de cambio · 1 ${settings.baseCurrency}`}
-          subtitle="Toca una divisa para fijar tasa manual"
+          title={`Tipo de cambio · 1 ${settings.baseCurrency}`}
+          subtitle="Toca una divisa para editar su tasa"
           colors={colors}
           accentTone="accent"
           right={
@@ -462,7 +456,7 @@ export function HomeScreen({
             >
               <RefreshCw size={12} color="#FCFBF7" />
               <Text style={[styles.headerPillText, { color: '#FCFBF7' }]}>
-                {syncingRates ? '...' : 'SYNC'}
+                {syncingRates ? '...' : 'ACTUALIZAR'}
               </Text>
             </TouchableOpacity>
           }
@@ -536,16 +530,6 @@ export function HomeScreen({
         </TouchableOpacity>
       </PaperCard>
 
-      {/* Archival Colophon */}
-      <View style={styles.colophon}>
-        <DoubleRule colors={colors} tone="rule" />
-        <View style={styles.colophonRow}>
-          <ShieldCheck size={14} color={colors.income} />
-          <Text style={[styles.colophonText, { color: colors.muted }]}>
-            SQLITE LOCAL · SIN TELEMETRÍA · ESTILO LIBRETA
-          </Text>
-        </View>
-      </View>
     </ScrollView>
   );
 }
@@ -729,22 +713,6 @@ const styles = StyleSheet.create({
   cardFooterText: {
     fontFamily: TYPO.mono,
     fontSize: 10,
-    letterSpacing: 1.1,
-    fontWeight: '700',
-  },
-  colophon: {
-    marginTop: 4,
-    gap: 8,
-    alignItems: 'center',
-  },
-  colophonRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  colophonText: {
-    fontFamily: TYPO.mono,
-    fontSize: 9.5,
     letterSpacing: 1.1,
     fontWeight: '700',
   },

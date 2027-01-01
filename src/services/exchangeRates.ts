@@ -79,14 +79,13 @@ export async function syncExchangeRates(baseCurrency: string): Promise<RateSyncR
       const { updated, skippedManual } = await bulkUpsertAutoRates(clean, base);
       return { ok: true, source: 'currency-api', updated, skippedManual };
     }
-  } catch (err) {
-    const message = err instanceof Error ? err.message : 'Sin conexión';
+  } catch {
     return {
       ok: false,
       source: 'offline',
       updated: 0,
       skippedManual: 0,
-      error: `Sin conexión o API no disponible (${message}). Usando tasas guardadas.`,
+      error: 'No se pudo conectar. Se usarán las últimas tasas disponibles.',
     };
   }
 
@@ -95,7 +94,7 @@ export async function syncExchangeRates(baseCurrency: string): Promise<RateSyncR
     source: 'offline',
     updated: 0,
     skippedManual: 0,
-    error: 'No se pudieron actualizar las tasas. Usando valores locales.',
+    error: 'No se pudieron actualizar las tasas. Se usarán las últimas tasas disponibles.',
   };
 }
 

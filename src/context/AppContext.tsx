@@ -153,7 +153,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         await refreshAll();
       } catch (err) {
         if (mounted) {
-          setLoadError(err instanceof Error ? err.message : 'Error al inicializar SQLite');
+          setLoadError(err instanceof Error ? err.message : 'No se pudieron cargar tus datos.');
         }
       } finally {
         if (mounted) setIsReady(true);
@@ -192,11 +192,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (result.ok) {
         const note =
           result.skippedManual > 0
-            ? `Tasas actualizadas (${result.source}). Se mantuvieron ${result.skippedManual} manuales.`
-            : `Tasas actualizadas (${result.source}).`;
+            ? `Tasas actualizadas. Se mantuvieron ${result.skippedManual} tasas manuales.`
+            : 'Tasas actualizadas.';
         setLastSyncMessage(note);
       } else {
-        setLastSyncMessage(result.error ?? 'Modo offline: usando tasas guardadas.');
+        setLastSyncMessage(result.error ?? 'No se pudieron actualizar las tasas.');
       }
       return result;
     } finally {
