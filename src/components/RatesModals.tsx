@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { X } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getCurrencyMeta } from '../constants/currencies';
 import { useApp } from '../context/AppContext';
 import { monoNum, RADIUS, TYPO } from '../theme/paper';
@@ -26,6 +27,7 @@ export function RatesBoardModal({
   onSelectRateToEdit: (code: string, currentValue: number) => void;
 }) {
   const { colors, settings, rates } = useApp();
+  const insets = useSafeAreaInsets();
 
   return (
     <Modal visible={visible} animationType="slide" transparent>
@@ -33,7 +35,11 @@ export function RatesBoardModal({
         <View
           style={[
             styles.sheet,
-            { backgroundColor: colors.bg, borderColor: colors.borderStrong },
+            {
+              backgroundColor: colors.bg,
+              borderColor: colors.borderStrong,
+              paddingBottom: insets.bottom,
+            },
           ]}
         >
           <View

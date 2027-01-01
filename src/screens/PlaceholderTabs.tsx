@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { BarChart3, Bell, Check, PiggyBank, Repeat, Target, X } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CURRENCIES } from '../constants/currencies';
 import { useApp } from '../context/AppContext';
 import { RADIUS, TYPO } from '../theme/paper';
@@ -144,6 +145,7 @@ export function QuickSettingsModal({
 }) {
   const { colors, settings, setThemeMode, selectBaseCurrency, exportBackup, importBackup } =
     useApp();
+  const insets = useSafeAreaInsets();
   const [backupBusy, setBackupBusy] = useState(false);
 
   const handleExport = async () => {
@@ -207,7 +209,11 @@ export function QuickSettingsModal({
         <View
           style={[
             styles.sheet,
-            { backgroundColor: colors.bg, borderColor: colors.borderStrong },
+            {
+              backgroundColor: colors.bg,
+              borderColor: colors.borderStrong,
+              paddingBottom: insets.bottom,
+            },
           ]}
         >
           <View

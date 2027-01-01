@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Bookmark,
   ChevronLeft,
@@ -80,6 +81,7 @@ export function QuickEntryModal({
     markTemplateUsed,
     removeTemplate,
   } = useApp();
+  const insets = useSafeAreaInsets();
 
   const [txType, setTxType] = useState<TransactionType>('expense');
   const [expr, setExpr] = useState('0');
@@ -405,7 +407,11 @@ export function QuickEntryModal({
         <View
           style={[
             styles.sheet,
-            { backgroundColor: colors.bg, borderColor: colors.borderStrong },
+            {
+              backgroundColor: colors.bg,
+              borderColor: colors.borderStrong,
+              paddingBottom: insets.bottom,
+            },
           ]}
         >
           {/* Sheet Header */}

@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
-  SafeAreaView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { AccountModal } from './src/components/AccountModal';
 import { FolioSeal } from './src/components/InkPrimitives';
 import { AppTab, LedgerTabBar } from './src/components/LedgerTabBar';
@@ -42,7 +41,10 @@ function FolioAppShell() {
 
   if (!isReady) {
     return (
-      <SafeAreaView style={[styles.center, { backgroundColor: colors.bg }]}>
+      <SafeAreaView
+        edges={['top', 'left', 'right']}
+        style={[styles.center, { backgroundColor: colors.bg }]}
+      >
         <FolioSeal colors={colors} size={52} />
         <ActivityIndicator color={colors.ink} style={styles.loaderSpin} />
         <Text style={[styles.loadingText, { color: colors.muted }]}>
@@ -54,7 +56,10 @@ function FolioAppShell() {
 
   if (loadError) {
     return (
-      <SafeAreaView style={[styles.center, { backgroundColor: colors.bg }]}>
+      <SafeAreaView
+        edges={['top', 'left', 'right']}
+        style={[styles.center, { backgroundColor: colors.bg }]}
+      >
         <Text style={[styles.errorTitle, { color: colors.expense }]}>
           Error de base de datos
         </Text>
@@ -90,7 +95,10 @@ function FolioAppShell() {
   };
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: colors.bg }]}>
+    <SafeAreaView
+      edges={['top', 'left', 'right']}
+      style={[styles.safe, { backgroundColor: colors.bg }]}
+    >
       <StatusBar style={isDark ? 'light' : 'dark'} backgroundColor={colors.bg} />
 
       <View style={styles.content}>
