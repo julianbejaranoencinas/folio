@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Modal,
@@ -82,6 +82,12 @@ export function QuickEntryModal({
     removeTemplate,
   } = useApp();
   const insets = useSafeAreaInsets();
+  const scrollRef = useRef<ScrollView>(null);
+  const [openCount, setOpenCount] = useState(0);
+
+  useEffect(() => {
+    if (visible) setOpenCount((n) => n + 1);
+  }, [visible]);
 
   const [txType, setTxType] = useState<TransactionType>('expense');
   const [expr, setExpr] = useState('0');
@@ -402,7 +408,12 @@ export function QuickEntryModal({
   const currencyMeta = getCurrencyMeta(srcAccount?.currency || settings.baseCurrency);
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      onShow={() => scrollRef.current?.scrollTo({ y: 0, animated: false })}
+    >
       <View style={styles.backdrop}>
         <View
           style={[
@@ -458,7 +469,13 @@ export function QuickEntryModal({
             </View>
           </View>
 
-          <ScrollView contentContainerStyle={styles.scrollBody} keyboardShouldPersistTaps="handled">
+          <ScrollView
+            key={openCount}
+            ref={scrollRef}
+            style={styles.sheetScroll}
+            contentContainerStyle={styles.scrollBody}
+            keyboardShouldPersistTaps="handled"
+          >
             {/* Segmented Type Selector */}
             <View style={[styles.typeBar, { borderColor: colors.borderStrong, backgroundColor: colors.surfaceAlt }]}>
               {(
@@ -903,10 +920,14 @@ const styles = StyleSheet.create({
   },
   sheet: {
     height: '94%',
+    flexShrink: 1,
     borderTopWidth: 2,
     borderTopLeftRadius: RADIUS.lg,
     borderTopRightRadius: RADIUS.lg,
     overflow: 'hidden',
+  },
+  sheetScroll: {
+    flexShrink: 1,
   },
   header: {
     flexDirection: 'row',

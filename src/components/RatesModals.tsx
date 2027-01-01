@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Modal,
@@ -28,9 +28,20 @@ export function RatesBoardModal({
 }) {
   const { colors, settings, rates } = useApp();
   const insets = useSafeAreaInsets();
+  const scrollRef = useRef<ScrollView>(null);
+  const [openCount, setOpenCount] = useState(0);
+
+  useEffect(() => {
+    if (visible) setOpenCount((n) => n + 1);
+  }, [visible]);
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      onShow={() => scrollRef.current?.scrollTo({ y: 0, animated: false })}
+    >
       <View style={styles.backdrop}>
         <View
           style={[
@@ -64,7 +75,12 @@ export function RatesBoardModal({
               <X size={18} color={colors.ink} />
             </TouchableOpacity>
           </View>
-          <ScrollView contentContainerStyle={styles.listScroll}>
+          <ScrollView
+            key={openCount}
+            ref={scrollRef}
+            style={styles.sheetScroll}
+            contentContainerStyle={styles.listScroll}
+          >
             <PaperCard colors={colors} accentTone="accent">
               {rates
                 .filter((r) => r.code !== settings.baseCurrency)
@@ -204,9 +220,14 @@ const styles = StyleSheet.create({
   },
   sheet: {
     maxHeight: '86%',
+    flexShrink: 1,
+    overflow: 'hidden',
     borderTopWidth: 2,
     borderTopLeftRadius: RADIUS.lg,
     borderTopRightRadius: RADIUS.lg,
+  },
+  sheetScroll: {
+    flexShrink: 1,
   },
   header: {
     flexDirection: 'row',

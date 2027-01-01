@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Modal,
@@ -30,6 +30,12 @@ export function AccountModal({
 }) {
   const { colors, settings, accounts, addAccount, editAccount } = useApp();
   const insets = useSafeAreaInsets();
+  const scrollRef = useRef<ScrollView>(null);
+  const [openCount, setOpenCount] = useState(0);
+
+  useEffect(() => {
+    if (visible) setOpenCount((n) => n + 1);
+  }, [visible]);
 
   const [name, setName] = useState('');
   const [type, setType] = useState<AccountType>('bank');
@@ -108,7 +114,12 @@ export function AccountModal({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      onShow={() => scrollRef.current?.scrollTo({ y: 0, animated: false })}
+    >
       <View style={styles.backdrop}>
         <View
           style={[
@@ -159,7 +170,13 @@ export function AccountModal({
             </View>
           </View>
 
-          <ScrollView contentContainerStyle={styles.formScroll}>
+          <ScrollView
+            key={openCount}
+            ref={scrollRef}
+            style={styles.sheetScroll}
+            contentContainerStyle={styles.formScroll}
+            keyboardShouldPersistTaps="handled"
+          >
             <PaperCard colors={colors} accentTone="income">
               <View style={styles.formInner}>
                 <Text style={[styles.fieldLabel, { color: colors.muted }]}>NOMBRE</Text>
@@ -252,9 +269,14 @@ const styles = StyleSheet.create({
   },
   sheet: {
     maxHeight: '86%',
+    flexShrink: 1,
+    overflow: 'hidden',
     borderTopWidth: 2,
     borderTopLeftRadius: RADIUS.lg,
     borderTopRightRadius: RADIUS.lg,
+  },
+  sheetScroll: {
+    flexShrink: 1,
   },
   header: {
     flexDirection: 'row',

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Modal,
@@ -37,6 +37,12 @@ export function CategoryManagerModal({
   const [name, setName] = useState('');
   const [icon, setIcon] = useState('FileText');
   const [saving, setSaving] = useState(false);
+  const scrollRef = useRef<ScrollView>(null);
+  const [openCount, setOpenCount] = useState(0);
+
+  useEffect(() => {
+    if (visible) setOpenCount((n) => n + 1);
+  }, [visible]);
 
   useEffect(() => {
     if (!visible) {
@@ -175,7 +181,13 @@ export function CategoryManagerModal({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      onRequestClose={onClose}
+      onShow={() => scrollRef.current?.scrollTo({ y: 0, animated: false })}
+    >
       <View style={styles.backdrop}>
         <View
           style={[
@@ -210,6 +222,9 @@ export function CategoryManagerModal({
           </View>
 
           <ScrollView
+            key={openCount}
+            ref={scrollRef}
+            style={styles.sheetScroll}
             contentContainerStyle={styles.scroll}
             keyboardShouldPersistTaps="handled"
           >
@@ -414,9 +429,14 @@ const styles = StyleSheet.create({
   },
   sheet: {
     maxHeight: '90%',
+    flexShrink: 1,
+    overflow: 'hidden',
     borderTopWidth: 2,
     borderTopLeftRadius: RADIUS.lg,
     borderTopRightRadius: RADIUS.lg,
+  },
+  sheetScroll: {
+    flexShrink: 1,
   },
   header: {
     flexDirection: 'row',
