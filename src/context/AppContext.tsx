@@ -4,12 +4,22 @@ import {
   changeBaseCurrency,
   clearManualExchangeRate,
   createAccount,
+  createTemplate,
+  createTransaction,
+  deleteTemplate,
+  deleteTransaction,
   getAccounts,
   getCategories,
   getExchangeRates,
   getSettings,
+  getTemplates,
+  incrementTemplateUse,
+  listTransactions,
   setManualExchangeRate,
+  TransactionInput,
+  updateAccount,
   updateSettings,
+  updateTransaction,
 } from '../db/repository';
 import { RateSyncResult, syncExchangeRates } from '../services/exchangeRates';
 import { PAPER_DARK, PAPER_LIGHT, PaperPalette } from '../theme/paper';
@@ -19,7 +29,10 @@ import {
   AppSettings,
   Category,
   ExchangeRate,
+  TemplateItem,
   ThemeMode,
+  Transaction,
+  TransactionType,
 } from '../types/finance';
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -42,6 +55,8 @@ interface AppContextValue {
   accounts: Account[];
   categories: Category[];
   rates: ExchangeRate[];
+  transactions: Transaction[];
+  templates: TemplateItem[];
   syncingRates: boolean;
   lastSyncMessage: string | null;
   refreshAll: () => Promise<void>;
@@ -64,6 +79,24 @@ interface AppContextValue {
     currency: string;
     initialBalance: number;
   }) => Promise<void>;
+  editAccount: (
+    id: string,
+    patch: { name?: string; type?: AccountType; archived?: boolean }
+  ) => Promise<void>;
+  addTransaction: (input: TransactionInput) => Promise<Transaction>;
+  editTransaction: (id: string, input: TransactionInput) => Promise<Transaction>;
+  removeTransaction: (id: string) => Promise<void>;
+  saveTemplate: (input: {
+    title: string;
+    type: TransactionType;
+    amount?: number | null;
+    currency: string;
+    accountId: string;
+    categoryId?: string | null;
+    note?: string;
+  }) => Promise<TemplateItem>;
+  markTemplateUsed: (id: string) => Promise<void>;
+  removeTemplate: (id: string) => Promise<void>;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -76,20 +109,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [rates, setRates] = useState<ExchangeRate[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [templates, setTemplates] = useState<TemplateItem[]>([]);
   const [syncingRates, setSyncingRates] = useState(false);
   const [lastSyncMessage, setLastSyncMessage] = useState<string | null>(null);
 
   const refreshAll = useCallback(async () => {
-    const [nextSettings, nextAccounts, nextCategories, nextRates] = await Promise.all([
-      getSettings(),
-      getAccounts(false),
-      getCategories(),
-      getExchangeRates(),
-    ]);
+    const [nextSettings, nextAccounts, nextCategories, nextRates, nextTx, nextTemplates] =
+      await Promise.all([
+        getSettings(),
+        getAccounts(false),
+        getCategories(),
+        getExchangeRates(),
+        listTransactions({ limit: 500 }),
+        getTemplates(),
+      ]);
     setSettings(nextSettings);
     setAccounts(nextAccounts);
     setCategories(nextCategories);
     setRates(nextRates);
+    setTransactions(nextTx);
+    setTemplates(nextTemplates);
   }, []);
 
   useEffect(() => {
@@ -154,7 +194,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     async (code: string) => {
       await changeBaseCurrency(code);
       await refreshAll();
-      // Silent best-effort sync after changing base currency
       void syncRates();
     },
     [refreshAll, syncRates]
@@ -213,6 +252,76 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [refreshAll]
   );
 
+  const editAccount = useCallback(
+    async (
+      id: string,
+      patch: { name?: string; type?: AccountType; archived?: boolean }
+    ) => {
+      await updateAccount(id, patch);
+      await refreshAll();
+    },
+    [refreshAll]
+  );
+
+  const addTransaction = useCallback(
+    async (input: TransactionInput) => {
+      const tx = await createTransaction(input);
+      await refreshAll();
+      return tx;
+    },
+    [refreshAll]
+  );
+
+  const editTransaction = useCallback(
+    async (id: string, input: TransactionInput) => {
+      const tx = await updateTransaction(id, input);
+      await refreshAll();
+      return tx;
+    },
+    [refreshAll]
+  );
+
+  const removeTransaction = useCallback(
+    async (id: string) => {
+      await deleteTransaction(id);
+      await refreshAll();
+    },
+    [refreshAll]
+  );
+
+  const saveTemplate = useCallback(
+    async (input: {
+      title: string;
+      type: TransactionType;
+      amount?: number | null;
+      currency: string;
+      accountId: string;
+      categoryId?: string | null;
+      note?: string;
+    }) => {
+      const tpl = await createTemplate(input);
+      await refreshAll();
+      return tpl;
+    },
+    [refreshAll]
+  );
+
+  const markTemplateUsed = useCallback(
+    async (id: string) => {
+      await incrementTemplateUse(id);
+      await refreshAll();
+    },
+    [refreshAll]
+  );
+
+  const removeTemplate = useCallback(
+    async (id: string) => {
+      await deleteTemplate(id);
+      await refreshAll();
+    },
+    [refreshAll]
+  );
+
   const value = useMemo<AppContextValue>(
     () => ({
       isReady,
@@ -223,6 +332,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       accounts,
       categories,
       rates,
+      transactions,
+      templates,
       syncingRates,
       lastSyncMessage,
       refreshAll,
@@ -234,6 +345,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       saveManualRate,
       resetManualRate,
       addAccount,
+      editAccount,
+      addTransaction,
+      editTransaction,
+      removeTransaction,
+      saveTemplate,
+      markTemplateUsed,
+      removeTemplate,
     }),
     [
       isReady,
@@ -244,6 +362,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       accounts,
       categories,
       rates,
+      transactions,
+      templates,
       syncingRates,
       lastSyncMessage,
       refreshAll,
@@ -255,6 +375,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       saveManualRate,
       resetManualRate,
       addAccount,
+      editAccount,
+      addTransaction,
+      editTransaction,
+      removeTransaction,
+      saveTemplate,
+      markTemplateUsed,
+      removeTemplate,
     ]
   );
 

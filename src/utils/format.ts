@@ -1,5 +1,22 @@
 import { getCurrencyMeta } from '../constants/currencies';
 
+const MONTHS_SHORT = [
+  'ENE',
+  'FEB',
+  'MAR',
+  'ABR',
+  'MAY',
+  'JUN',
+  'JUL',
+  'AGO',
+  'SEP',
+  'OCT',
+  'NOV',
+  'DIC',
+];
+
+const WEEKDAYS_SHORT = ['DOM', 'LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB'];
+
 export function formatMoney(
   amount: number,
   currencyCode: string,
@@ -41,12 +58,56 @@ export function parseDecimalInput(raw: string): number {
   return Number.isFinite(value) ? value : NaN;
 }
 
-export function todayIso(): string {
-  const d = new Date();
+export function toIsoDate(d: Date): string {
   const y = d.getFullYear();
   const m = String(d.getMonth() + 1).padStart(2, '0');
   const day = String(d.getDate()).padStart(2, '0');
   return `${y}-${m}-${day}`;
+}
+
+export function todayIso(): string {
+  return toIsoDate(new Date());
+}
+
+export function shiftIsoDate(isoDate: string, deltaDays: number): string {
+  const parts = isoDate.split('-').map(Number);
+  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) {
+    return todayIso();
+  }
+  const d = new Date(parts[0], parts[1] - 1, parts[2]);
+  d.setDate(d.getDate() + deltaDays);
+  return toIsoDate(d);
+}
+
+export function formatDateHeader(isoDate: string): string {
+  const today = todayIso();
+  const yesterday = shiftIsoDate(today, -1);
+  const parts = isoDate.split('-').map(Number);
+  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) {
+    return isoDate;
+  }
+  const d = new Date(parts[0], parts[1] - 1, parts[2]);
+  const dayNum = String(d.getDate()).padStart(2, '0');
+  const mon = MONTHS_SHORT[d.getMonth()] ?? '';
+
+  if (isoDate === today) return `HOY · ${dayNum} ${mon}`;
+  if (isoDate === yesterday) return `AYER · ${dayNum} ${mon}`;
+
+  const wd = WEEKDAYS_SHORT[d.getDay()] ?? '';
+  const currentYear = new Date().getFullYear();
+  return d.getFullYear() === currentYear
+    ? `${wd} · ${dayNum} ${mon}`
+    : `${wd} · ${dayNum} ${mon} ${d.getFullYear()}`;
+}
+
+export function formatShortDate(isoDate: string): string {
+  const today = todayIso();
+  if (isoDate === today) return 'Hoy';
+  if (isoDate === shiftIsoDate(today, -1)) return 'Ayer';
+  const parts = isoDate.split('-').map(Number);
+  if (parts.length !== 3 || parts.some((n) => !Number.isFinite(n))) return isoDate;
+  const mon = MONTHS_SHORT[parts[1] - 1] ?? '';
+  return `${String(parts[2]).padStart(2, '0')} ${mon}`;
 }
 
 export function currentMonthKey(): string {

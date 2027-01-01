@@ -6,11 +6,12 @@ import {
   AppSettings,
   Category,
   ExchangeRate,
+  TemplateItem,
   ThemeMode,
   Transaction,
   TransactionType,
 } from '../types/finance';
-import { generateId, nowIso } from '../utils/format';
+import { generateId, nowIso, todayIso } from '../utils/format';
 
 interface SettingRow {
   key: string;
@@ -59,7 +60,63 @@ interface TransactionRow {
   created_at: string;
 }
 
+interface TemplateRow {
+  id: string;
+  title: string;
+  type: TransactionType;
+  amount: number | null;
+  currency: string;
+  account_id: string;
+  category_id: string | null;
+  note: string;
+  use_count: number;
+}
+
 const VALID_THEMES = new Set<ThemeMode>(['light', 'dark', 'system']);
+
+function mapAccountRow(r: AccountRow): Account {
+  return {
+    id: r.id,
+    name: r.name,
+    type: r.type,
+    currency: r.currency,
+    initialBalance: r.initial_balance,
+    currentBalance: r.current_balance,
+    archived: r.archived === 1,
+    createdAt: r.created_at,
+  };
+}
+
+function mapTransactionRow(r: TransactionRow): Transaction {
+  return {
+    id: r.id,
+    type: r.type,
+    amount: r.amount,
+    currency: r.currency,
+    accountId: r.account_id,
+    toAccountId: r.to_account_id,
+    toAmount: r.to_amount,
+    categoryId: r.category_id,
+    note: r.note,
+    tags: r.tags,
+    date: r.date,
+    createdAt: r.created_at,
+  };
+}
+
+function mapTemplateRow(r: TemplateRow): TemplateItem {
+  return {
+    id: r.id,
+    title: r.title,
+    type: r.type,
+    amount: r.amount,
+    currency: r.currency,
+    accountId: r.account_id,
+    categoryId: r.category_id,
+    note: r.note,
+    useCount: r.use_count,
+  };
+}
 
 export async function getSettings(): Promise<AppSettings> {
   const db = await getDb();
@@ -128,10 +185,6 @@ export async function getExchangeRates(): Promise<ExchangeRate[]> {
   }));
 }
 
-/**
- * Re-anchors all exchange rates when the user switches the base currency.
- * Preserves manual rates by converting them relative to the new base currency.
- */
 export async function changeBaseCurrency(newBase: string): Promise<void> {
   const upperBase = newBase.toUpperCase();
   const db = await getDb();
@@ -268,16 +321,7 @@ export async function getAccounts(includeArchived = false): Promise<Account[]> {
     ? await db.getAllAsync<AccountRow>('SELECT * FROM accounts ORDER BY archived ASC, created_at ASC')
     : await db.getAllAsync<AccountRow>('SELECT * FROM accounts WHERE archived = 0 ORDER BY created_at ASC');
 
-  return rows.map((r) => ({
-    id: r.id,
-    name: r.name,
-    type: r.type,
-    currency: r.currency,
-    initialBalance: r.initial_balance,
-    currentBalance: r.current_balance,
-    archived: r.archived === 1,
-    createdAt: r.created_at,
-  }));
+  return rows.map(mapAccountRow);
 }
 
 export async function createAccount(input: {
@@ -320,25 +364,393 @@ export async function createAccount(input: {
   return account;
 }
 
-export async function getRecentTransactions(limit = 10): Promise<Transaction[]> {
+export async function updateAccount(
+  id: string,
+  patch: { name?: string; type?: AccountType; archived?: boolean }
+): Promise<void> {
   const db = await getDb();
-  const safeLimit = Math.max(1, Math.min(200, Math.floor(limit)));
-  const rows = await db.getAllAsync<TransactionRow>(
-    'SELECT * FROM transactions ORDER BY date DESC, created_at DESC LIMIT ?',
-    [safeLimit]
+  const existing = await db.getFirstAsync<AccountRow>(
+    'SELECT * FROM accounts WHERE id = ?',
+    [id]
   );
-  return rows.map((r) => ({
-    id: r.id,
-    type: r.type,
-    amount: r.amount,
-    currency: r.currency,
-    accountId: r.account_id,
-    toAccountId: r.to_account_id,
-    toAmount: r.to_amount,
-    categoryId: r.category_id,
-    note: r.note,
-    tags: r.tags,
-    date: r.date,
-    createdAt: r.created_at,
-  }));
+  if (!existing) throw new Error('Cuenta no encontrada.');
+
+  const nextName = patch.name !== undefined ? patch.name.trim() : existing.name;
+  if (!nextName) throw new Error('El nombre de la cuenta no puede estar vacío.');
+  const nextType = patch.type ?? existing.type;
+  const nextArchived = patch.archived !== undefined ? (patch.archived ? 1 : 0) : existing.archived;
+
+  await db.runAsync(
+    'UPDATE accounts SET name = ?, type = ?, archived = ? WHERE id = ?',
+    [nextName, nextType, nextArchived, id]
+  );
+}
+
+// ---------- Transactions ----------
+
+export interface TransactionInput {
+  type: TransactionType;
+  amount: number;
+  accountId: string;
+  toAccountId?: string | null;
+  toAmount?: number | null;
+  categoryId?: string | null;
+  note?: string;
+  tags?: string;
+  date?: string;
+}
+
+export interface TransactionFilter {
+  search?: string;
+  type?: TransactionType | 'all';
+  accountId?: string | null;
+  categoryId?: string | null;
+  month?: string | null; // YYYY-MM
+  limit?: number;
+}
+
+async function applyBalanceDelta(
+  accountId: string,
+  delta: number
+): Promise<void> {
+  const db = await getDb();
+  await db.runAsync(
+    'UPDATE accounts SET current_balance = ROUND(current_balance + ?, 6) WHERE id = ?',
+    [delta, accountId]
+  );
+}
+
+async function applyTxEffect(
+  tx: {
+    type: TransactionType;
+    amount: number;
+    accountId: string;
+    toAccountId?: string | null;
+    toAmount?: number | null;
+  },
+  direction: 1 | -1
+): Promise<void> {
+  if (tx.type === 'income') {
+    await applyBalanceDelta(tx.accountId, direction * tx.amount);
+  } else if (tx.type === 'expense') {
+    await applyBalanceDelta(tx.accountId, -direction * tx.amount);
+  } else if (tx.type === 'transfer') {
+    await applyBalanceDelta(tx.accountId, -direction * tx.amount);
+    if (tx.toAccountId) {
+      const credit =
+        tx.toAmount && Number.isFinite(tx.toAmount) && tx.toAmount > 0
+          ? tx.toAmount
+          : tx.amount;
+      await applyBalanceDelta(tx.toAccountId, direction * credit);
+    }
+  }
+}
+
+export async function listTransactions(filter?: TransactionFilter): Promise<Transaction[]> {
+  const db = await getDb();
+  const clauses: string[] = [];
+  const params: Array<string | number> = [];
+
+  if (filter?.type && filter.type !== 'all') {
+    clauses.push('type = ?');
+    params.push(filter.type);
+  }
+  if (filter?.accountId) {
+    clauses.push('(account_id = ? OR to_account_id = ?)');
+    params.push(filter.accountId, filter.accountId);
+  }
+  if (filter?.categoryId) {
+    clauses.push('category_id = ?');
+    params.push(filter.categoryId);
+  }
+  if (filter?.month) {
+    clauses.push('substr(date, 1, 7) = ?');
+    params.push(filter.month);
+  }
+  if (filter?.search && filter.search.trim()) {
+    const pattern = `%${filter.search.trim().toLowerCase()}%`;
+    clauses.push('(LOWER(note) LIKE ? OR LOWER(tags) LIKE ?)');
+    params.push(pattern, pattern);
+  }
+
+  const whereSql = clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : '';
+  const safeLimit = Math.max(1, Math.min(1000, Math.floor(filter?.limit ?? 300)));
+  params.push(safeLimit);
+
+  const rows = await db.getAllAsync<TransactionRow>(
+    `SELECT * FROM transactions ${whereSql} ORDER BY date DESC, created_at DESC LIMIT ?`,
+    params
+  );
+
+  return rows.map(mapTransactionRow);
+}
+
+export async function createTransaction(input: TransactionInput): Promise<Transaction> {
+  const db = await getDb();
+  if (!Number.isFinite(input.amount) || input.amount <= 0) {
+    throw new Error('El monto debe ser mayor a cero.');
+  }
+
+  const srcAcc = await db.getFirstAsync<AccountRow>(
+    'SELECT * FROM accounts WHERE id = ?',
+    [input.accountId]
+  );
+  if (!srcAcc) {
+    throw new Error('La cuenta seleccionada no existe.');
+  }
+
+  let cleanToAccountId: string | null = null;
+  let cleanToAmount: number | null = null;
+
+  if (input.type === 'transfer') {
+    if (!input.toAccountId) {
+      throw new Error('Selecciona la cuenta de destino.');
+    }
+    if (input.toAccountId === input.accountId) {
+      throw new Error('La cuenta origen y destino deben ser distintas.');
+    }
+    const dstAcc = await db.getFirstAsync<AccountRow>(
+      'SELECT * FROM accounts WHERE id = ?',
+      [input.toAccountId]
+    );
+    if (!dstAcc) {
+      throw new Error('La cuenta destino no existe.');
+    }
+    cleanToAccountId = dstAcc.id;
+    cleanToAmount =
+      input.toAmount && Number.isFinite(input.toAmount) && input.toAmount > 0
+        ? input.toAmount
+        : input.amount;
+  }
+
+  const cleanDate =
+    input.date && /^\d{4}-\d{2}-\d{2}$/.test(input.date) ? input.date : todayIso();
+
+  const tx: Transaction = {
+    id: generateId('tx'),
+    type: input.type,
+    amount: Math.round(input.amount * 100) / 100,
+    currency: srcAcc.currency,
+    accountId: srcAcc.id,
+    toAccountId: cleanToAccountId,
+    toAmount: cleanToAmount !== null ? Math.round(cleanToAmount * 100) / 100 : null,
+    categoryId: input.type === 'transfer' ? null : (input.categoryId ?? null),
+    note: (input.note ?? '').trim(),
+    tags: (input.tags ?? '').trim(),
+    date: cleanDate,
+    createdAt: nowIso(),
+  };
+
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(
+      `INSERT INTO transactions
+        (id, type, amount, currency, account_id, to_account_id, to_amount, category_id, note, tags, date, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        tx.id,
+        tx.type,
+        tx.amount,
+        tx.currency,
+        tx.accountId,
+        tx.toAccountId ?? null,
+        tx.toAmount ?? null,
+        tx.categoryId ?? null,
+        tx.note,
+        tx.tags,
+        tx.date,
+        tx.createdAt,
+      ]
+    );
+    await applyTxEffect(tx, 1);
+  });
+
+  return tx;
+}
+
+export async function updateTransaction(id: string, input: TransactionInput): Promise<Transaction> {
+  const db = await getDb();
+  if (!Number.isFinite(input.amount) || input.amount <= 0) {
+    throw new Error('El monto debe ser mayor a cero.');
+  }
+
+  const existingRow = await db.getFirstAsync<TransactionRow>(
+    'SELECT * FROM transactions WHERE id = ?',
+    [id]
+  );
+  if (!existingRow) {
+    throw new Error('El movimiento ya no existe.');
+  }
+  const oldTx = mapTransactionRow(existingRow);
+
+  const srcAcc = await db.getFirstAsync<AccountRow>(
+    'SELECT * FROM accounts WHERE id = ?',
+    [input.accountId]
+  );
+  if (!srcAcc) {
+    throw new Error('La cuenta seleccionada no existe.');
+  }
+
+  let cleanToAccountId: string | null = null;
+  let cleanToAmount: number | null = null;
+
+  if (input.type === 'transfer') {
+    if (!input.toAccountId) throw new Error('Selecciona la cuenta destino.');
+    if (input.toAccountId === input.accountId) {
+      throw new Error('La cuenta origen y destino deben ser distintas.');
+    }
+    const dstAcc = await db.getFirstAsync<AccountRow>(
+      'SELECT * FROM accounts WHERE id = ?',
+      [input.toAccountId]
+    );
+    if (!dstAcc) throw new Error('La cuenta destino no existe.');
+    cleanToAccountId = dstAcc.id;
+    cleanToAmount =
+      input.toAmount && Number.isFinite(input.toAmount) && input.toAmount > 0
+        ? input.toAmount
+        : input.amount;
+  }
+
+  const cleanDate =
+    input.date && /^\d{4}-\d{2}-\d{2}$/.test(input.date) ? input.date : oldTx.date;
+
+  const updatedTx: Transaction = {
+    ...oldTx,
+    type: input.type,
+    amount: Math.round(input.amount * 100) / 100,
+    currency: srcAcc.currency,
+    accountId: srcAcc.id,
+    toAccountId: cleanToAccountId,
+    toAmount: cleanToAmount !== null ? Math.round(cleanToAmount * 100) / 100 : null,
+    categoryId: input.type === 'transfer' ? null : (input.categoryId ?? null),
+    note: (input.note ?? '').trim(),
+    tags: (input.tags ?? '').trim(),
+    date: cleanDate,
+  };
+
+  await db.withTransactionAsync(async () => {
+    await applyTxEffect(oldTx, -1);
+    await db.runAsync(
+      `UPDATE transactions SET
+         type = ?, amount = ?, currency = ?, account_id = ?,
+         to_account_id = ?, to_amount = ?, category_id = ?,
+         note = ?, tags = ?, date = ?
+       WHERE id = ?`,
+      [
+        updatedTx.type,
+        updatedTx.amount,
+        updatedTx.currency,
+        updatedTx.accountId,
+        updatedTx.toAccountId ?? null,
+        updatedTx.toAmount ?? null,
+        updatedTx.categoryId ?? null,
+        updatedTx.note,
+        updatedTx.tags,
+        updatedTx.date,
+        id,
+      ]
+    );
+    await applyTxEffect(updatedTx, 1);
+  });
+
+  return updatedTx;
+}
+
+export async function deleteTransaction(id: string): Promise<void> {
+  const db = await getDb();
+  const existingRow = await db.getFirstAsync<TransactionRow>(
+    'SELECT * FROM transactions WHERE id = ?',
+    [id]
+  );
+  if (!existingRow) return;
+  const oldTx = mapTransactionRow(existingRow);
+
+  await db.withTransactionAsync(async () => {
+    await applyTxEffect(oldTx, -1);
+    await db.runAsync('DELETE FROM transactions WHERE id = ?', [id]);
+  });
+}
+
+export async function getFrequentCategoryIds(
+  type: 'income' | 'expense',
+  limit = 4
+): Promise<string[]> {
+  const db = await getDb();
+  const safeLimit = Math.max(1, Math.min(10, Math.floor(limit)));
+  const rows = await db.getAllAsync<{ category_id: string; cnt: number }>(
+    `SELECT category_id, COUNT(*) as cnt
+     FROM transactions
+     WHERE type = ? AND category_id IS NOT NULL
+     GROUP BY category_id
+     ORDER BY cnt DESC, MAX(created_at) DESC
+     LIMIT ?`,
+    [type, safeLimit]
+  );
+  return rows.map((r) => r.category_id);
+}
+
+// ---------- Templates ----------
+
+export async function getTemplates(): Promise<TemplateItem[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<TemplateRow>(
+    'SELECT * FROM templates ORDER BY use_count DESC, title ASC'
+  );
+  return rows.map(mapTemplateRow);
+}
+
+export async function createTemplate(input: {
+  title: string;
+  type: TransactionType;
+  amount?: number | null;
+  currency: string;
+  accountId: string;
+  categoryId?: string | null;
+  note?: string;
+}): Promise<TemplateItem> {
+  const cleanTitle = input.title.trim();
+  if (!cleanTitle) {
+    throw new Error('La plantilla requiere un título.');
+  }
+  const tpl: TemplateItem = {
+    id: generateId('tpl'),
+    title: cleanTitle,
+    type: input.type,
+    amount:
+      input.amount && Number.isFinite(input.amount) && input.amount > 0
+        ? Math.round(input.amount * 100) / 100
+        : null,
+    currency: input.currency.toUpperCase(),
+    accountId: input.accountId,
+    categoryId: input.type === 'transfer' ? null : (input.categoryId ?? null),
+    note: (input.note ?? '').trim(),
+    useCount: 1,
+  };
+
+  const db = await getDb();
+  await db.runAsync(
+    `INSERT INTO templates (id, title, type, amount, currency, account_id, category_id, note, use_count)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      tpl.id,
+      tpl.title,
+      tpl.type,
+      tpl.amount ?? null,
+      tpl.currency,
+      tpl.accountId,
+      tpl.categoryId ?? null,
+      tpl.note,
+      tpl.useCount,
+    ]
+  );
+  return tpl;
+}
+
+export async function incrementTemplateUse(id: string): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('UPDATE templates SET use_count = use_count + 1 WHERE id = ?', [id]);
+}
+
+export async function deleteTemplate(id: string): Promise<void> {
+  const db = await getDb();
+  await db.runAsync('DELETE FROM templates WHERE id = ?', [id]);
 }
