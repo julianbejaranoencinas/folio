@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -149,6 +149,13 @@ export function QuickSettingsModal({
     useApp();
   const insets = useSafeAreaInsets();
   const [backupBusy, setBackupBusy] = useState(false);
+  const scrollRef = useRef<ScrollView>(null);
+  const [openCount, setOpenCount] = useState(0);
+
+  // Cada vez que se abre la hoja, remontamos el scroll para que empiece arriba.
+  useEffect(() => {
+    if (visible) setOpenCount((n) => n + 1);
+  }, [visible]);
 
   const handleExport = async () => {
     try {
@@ -206,7 +213,12 @@ export function QuickSettingsModal({
   ];
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      onShow={() => scrollRef.current?.scrollTo({ y: 0, animated: false })}
+    >
       <View style={styles.backdrop}>
         <View
           style={[
@@ -239,7 +251,13 @@ export function QuickSettingsModal({
             </TouchableOpacity>
           </View>
 
-          <ScrollView contentContainerStyle={styles.modalScroll}>
+          <ScrollView
+            key={openCount}
+            ref={scrollRef}
+            style={styles.sheetScroll}
+            contentContainerStyle={styles.modalScroll}
+            keyboardShouldPersistTaps="handled"
+          >
             <PaperCard colors={colors} accentTone="brass">
               <SectionHeader title="Apariencia del papel" colors={colors} accentTone="brass" />
               <View style={styles.themeRow}>
@@ -375,10 +393,14 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheet: {
-    maxHeight: '88%',
+    height: '88%',
     borderTopWidth: 2,
     borderTopLeftRadius: RADIUS.lg,
     borderTopRightRadius: RADIUS.lg,
+    overflow: 'hidden',
+  },
+  sheetScroll: {
+    flexShrink: 1,
   },
   modalHeader: {
     flexDirection: 'row',
