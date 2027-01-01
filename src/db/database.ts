@@ -142,11 +142,20 @@ async function initializeDatabase(): Promise<SQLite.SQLiteDatabase> {
     );
   }
 
-  // Seed default categories if missing
-  for (const cat of DEFAULT_CATEGORIES) {
+  // Seed default categories only once, so categories deleted by the user are not recreated
+  const categoriesSeeded = await db.getFirstAsync<{ value: string }>(
+    'SELECT value FROM settings WHERE key = ?',
+    ['categories_seeded']
+  );
+  if (!categoriesSeeded || categoriesSeeded.value !== '1') {
+    for (const cat of DEFAULT_CATEGORIES) {
+      await db.runAsync(
+        'INSERT OR IGNORE INTO categories (id, name, type, icon, color_key, is_default) VALUES (?, ?, ?, ?, ?, ?)',
+        [cat.id, cat.name, cat.type, cat.icon, cat.colorKey, cat.isDefault ? 1 : 0]
+      );
+    }
     await db.runAsync(
-      'INSERT OR IGNORE INTO categories (id, name, type, icon, color_key, is_default) VALUES (?, ?, ?, ?, ?, ?)',
-      [cat.id, cat.name, cat.type, cat.icon, cat.colorKey, cat.isDefault ? 1 : 0]
+      "INSERT INTO settings (key, value) VALUES ('categories_seeded', '1') ON CONFLICT(key) DO UPDATE SET value = '1'"
     );
   }
 

@@ -5,8 +5,10 @@ import {
   changeBaseCurrency,
   clearManualExchangeRate,
   createAccount,
+  createCategory,
   createTemplate,
   createTransaction,
+  deleteCategory,
   deleteTemplate,
   deleteTransaction,
   getAccounts,
@@ -19,6 +21,7 @@ import {
   setManualExchangeRate,
   TransactionInput,
   updateAccount,
+  updateCategory,
   updateSettings,
   updateTransaction,
 } from '../db/repository';
@@ -85,6 +88,13 @@ interface AppContextValue {
     id: string,
     patch: { name?: string; type?: AccountType; archived?: boolean }
   ) => Promise<void>;
+  addCategory: (input: {
+    name: string;
+    type: 'income' | 'expense';
+    icon: string;
+  }) => Promise<void>;
+  editCategory: (id: string, patch: { name?: string; icon?: string }) => Promise<void>;
+  removeCategory: (id: string) => Promise<{ transactions: number; templates: number }>;
   addTransaction: (input: TransactionInput) => Promise<Transaction>;
   editTransaction: (id: string, input: TransactionInput) => Promise<Transaction>;
   removeTransaction: (id: string) => Promise<void>;
@@ -267,6 +277,31 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [refreshAll]
   );
 
+  const addCategory = useCallback(
+    async (input: { name: string; type: 'income' | 'expense'; icon: string }) => {
+      await createCategory(input);
+      await refreshAll();
+    },
+    [refreshAll]
+  );
+
+  const editCategory = useCallback(
+    async (id: string, patch: { name?: string; icon?: string }) => {
+      await updateCategory(id, patch);
+      await refreshAll();
+    },
+    [refreshAll]
+  );
+
+  const removeCategory = useCallback(
+    async (id: string) => {
+      const usage = await deleteCategory(id);
+      await refreshAll();
+      return usage;
+    },
+    [refreshAll]
+  );
+
   const addTransaction = useCallback(
     async (input: TransactionInput) => {
       const tx = await createTransaction(input);
@@ -362,6 +397,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       resetManualRate,
       addAccount,
       editAccount,
+      addCategory,
+      editCategory,
+      removeCategory,
       addTransaction,
       editTransaction,
       removeTransaction,
@@ -394,6 +432,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       resetManualRate,
       addAccount,
       editAccount,
+      addCategory,
+      editCategory,
+      removeCategory,
       addTransaction,
       editTransaction,
       removeTransaction,
