@@ -536,6 +536,7 @@ export interface TransactionFilter {
   categoryId?: string | null;
   month?: string | null; // YYYY-MM
   limit?: number;
+  offset?: number;
 }
 
 async function applyBalanceDelta(
@@ -603,14 +604,32 @@ export async function listTransactions(filter?: TransactionFilter): Promise<Tran
   }
 
   const whereSql = clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : '';
-  const safeLimit = Math.max(1, Math.min(1000, Math.floor(filter?.limit ?? 300)));
-  params.push(safeLimit);
+  const safeLimit = Math.max(1, Math.min(10000, Math.floor(filter?.limit ?? 300)));
+  const safeOffset = Math.max(0, Math.floor(filter?.offset ?? 0));
+  params.push(safeLimit, safeOffset);
 
   const rows = await db.getAllAsync<TransactionRow>(
-    `SELECT * FROM transactions ${whereSql} ORDER BY date DESC, created_at DESC LIMIT ?`,
+    `SELECT * FROM transactions ${whereSql} ORDER BY date DESC, created_at DESC LIMIT ? OFFSET ?`,
     params
   );
 
+  return rows.map(mapTransactionRow);
+}
+
+export async function countTransactions(): Promise<number> {
+  const db = await getDb();
+  const row = await db.getFirstAsync<{ count: number }>(
+    'SELECT COUNT(*) AS count FROM transactions'
+  );
+  return row?.count ?? 0;
+}
+
+export async function listTransactionsForMonth(month: string): Promise<Transaction[]> {
+  const db = await getDb();
+  const rows = await db.getAllAsync<TransactionRow>(
+    'SELECT * FROM transactions WHERE substr(date, 1, 7) = ? ORDER BY date DESC, created_at DESC',
+    [month]
+  );
   return rows.map(mapTransactionRow);
 }
 

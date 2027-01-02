@@ -37,9 +37,13 @@ export function AccountModal({
   const [currency, setCurrency] = useState(settings.baseCurrency);
   const [balance, setBalance] = useState('0');
   const [saving, setSaving] = useState(false);
+  const [nameTouched, setNameTouched] = useState(false);
+  const [balanceTouched, setBalanceTouched] = useState(false);
 
   useEffect(() => {
     if (!visible) return;
+    setNameTouched(false);
+    setBalanceTouched(false);
     if (editingAccount) {
       setName(editingAccount.name);
       setType(editingAccount.type);
@@ -53,28 +57,31 @@ export function AccountModal({
     }
   }, [visible, editingAccount, settings.baseCurrency]);
 
+  const cleanName = name.trim();
+  const nameInvalid = cleanName.length === 0;
+  const balanceRaw = balance.trim();
+  const parsedBalance = balanceRaw === '' ? 0 : parseDecimalInput(balanceRaw);
+  const balanceInvalid = !editingAccount && !Number.isFinite(parsedBalance);
+  const canSave = !nameInvalid && !balanceInvalid && !saving;
+  const nameError = nameTouched && nameInvalid ? 'Escribe un nombre para la cuenta.' : null;
+  const balanceError =
+    balanceTouched && balanceInvalid
+      ? 'Escribe un saldo válido (ej. 1500,50).'
+      : null;
+
   const handleSave = async () => {
-    if (!name.trim()) {
-      Alert.alert('Nombre requerido', 'Escribe un nombre para la cuenta.');
-      return;
-    }
+    if (!canSave) return;
 
     setSaving(true);
     try {
       if (editingAccount) {
-        await editAccount(editingAccount.id, { name, type });
+        await editAccount(editingAccount.id, { name: cleanName, type });
       } else {
-        const bal = balance.trim() === '' ? 0 : parseDecimalInput(balance);
-        if (!Number.isFinite(bal)) {
-          Alert.alert('Saldo inválido', 'Verifica el saldo inicial.');
-          setSaving(false);
-          return;
-        }
         await addAccount({
-          name,
+          name: cleanName,
           type,
           currency,
-          initialBalance: bal,
+          initialBalance: parsedBalance,
         });
       }
       onClose();
@@ -173,14 +180,31 @@ export function AccountModal({
                 <Text style={[styles.fieldLabel, { color: colors.muted }]}>NOMBRE</Text>
                 <TextInput
                   value={name}
-                  onChangeText={setName}
+                  onChangeText={(value) => {
+                    setName(value);
+                    setNameTouched(true);
+                  }}
+                  onBlur={() => setNameTouched(true)}
                   placeholder="Ej. Banco Unión, Ahorros USD..."
                   placeholderTextColor={colors.muted}
+                  accessibilityLabel="Nombre de la cuenta"
                   style={[
                     styles.input,
-                    { color: colors.ink, borderColor: colors.borderStrong, backgroundColor: colors.bg },
+                    {
+                      color: colors.ink,
+                      borderColor: nameError ? colors.expense : colors.borderStrong,
+                      backgroundColor: colors.bg,
+                    },
                   ]}
                 />
+                {nameError ? (
+                  <Text
+                    style={[styles.fieldError, { color: colors.expense }]}
+                    accessibilityLiveRegion="polite"
+                  >
+                    {nameError}
+                  </Text>
+                ) : null}
 
                 <Text style={[styles.fieldLabel, styles.spacer, { color: colors.muted }]}>TIPO</Text>
                 <View style={styles.chipWrap}>
@@ -221,14 +245,31 @@ export function AccountModal({
                     </Text>
                     <TextInput
                       value={balance}
-                      onChangeText={setBalance}
+                      onChangeText={(value) => {
+                        setBalance(value);
+                        setBalanceTouched(true);
+                      }}
+                      onBlur={() => setBalanceTouched(true)}
                       keyboardType="decimal-pad"
+                      accessibilityLabel={`Saldo inicial en ${currency}`}
                       style={[
                         styles.input,
                         styles.inputMono,
-                        { color: colors.ink, borderColor: colors.borderStrong, backgroundColor: colors.bg },
+                        {
+                          color: colors.ink,
+                          borderColor: balanceError ? colors.expense : colors.borderStrong,
+                          backgroundColor: colors.bg,
+                        },
                       ]}
                     />
+                    {balanceError ? (
+                      <Text
+                        style={[styles.fieldError, { color: colors.expense }]}
+                        accessibilityLiveRegion="polite"
+                      >
+                        {balanceError}
+                      </Text>
+                    ) : null}
                   </>
                 ) : (
                   <Text style={[styles.editHint, { color: colors.muted }]}>
@@ -240,7 +281,7 @@ export function AccountModal({
                   label={saving ? 'Guardando...' : editingAccount ? 'Guardar cambios' : 'Guardar cuenta'}
                   onPress={() => void handleSave()}
                   colors={colors}
-                  disabled={saving}
+                  disabled={!canSave}
                   style={styles.saveBtn}
                 />
               </View>
@@ -348,5 +389,11 @@ const styles = StyleSheet.create({
   },
   saveBtn: {
     marginTop: 22,
+  },
+  fieldError: {
+    fontFamily: TYPO.sans,
+    fontSize: 12,
+    lineHeight: 17,
+    marginTop: 6,
   },
 });

@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Eye, EyeOff, Plus, Search, X } from 'lucide-react-native';
+import { ChevronDown, ChevronUp, Eye, EyeOff, Filter, Plus, Search, X } from 'lucide-react-native';
 import { useApp } from '../context/AppContext';
 import { convertAmount } from '../services/exchangeRates';
 import { monoNum, RADIUS, TYPO } from '../theme/paper';
@@ -37,13 +37,18 @@ export function TransactionsScreen({
     categories,
     rates,
     transactions,
+    transactionsTotal,
     toggleDiscreet,
+    loadMoreTransactions,
   } = useApp();
 
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<TransactionType | 'all'>('all');
   const [accountFilter, setAccountFilter] = useState<string | null>(null);
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
 
   const accountsMap = useMemo(
     () => new Map(accounts.map((a) => [a.id, a])),
@@ -149,11 +154,58 @@ export function TransactionsScreen({
     accountFilter !== null ||
     categoryFilter !== null;
 
+  const handleTypeFilter = (next: TransactionType | 'all') => {
+    setTypeFilter(next);
+    if (next === 'transfer') {
+      setCategoryFilter(null);
+    } else if (next !== 'all' && categoryFilter) {
+      const selectedCategory = categoriesMap.get(categoryFilter);
+      if (selectedCategory && selectedCategory.type !== next) setCategoryFilter(null);
+    }
+  };
+
   const clearFilters = () => {
     setSearch('');
     setTypeFilter('all');
     setAccountFilter(null);
     setCategoryFilter(null);
+  };
+
+  const activeTypeLabel =
+    typeFilter === 'expense'
+      ? 'Gastos'
+      : typeFilter === 'income'
+        ? 'Ingresos'
+        : typeFilter === 'transfer'
+          ? 'Transferencias'
+          : null;
+  const activeAccountName = accountFilter
+    ? accountsMap.get(accountFilter)?.name ?? 'Cuenta'
+    : null;
+  const activeCategoryName = categoryFilter
+    ? categoriesMap.get(categoryFilter)?.name ?? 'Categoría'
+    : null;
+  const activeFilterCount =
+    (typeFilter !== 'all' ? 1 : 0) +
+    (accountFilter ? 1 : 0) +
+    (categoryFilter ? 1 : 0);
+  const dropdownFilterCount = (accountFilter ? 1 : 0) + (categoryFilter ? 1 : 0);
+  const countLabel = hasFilters
+    ? `${filtered.length} DE ${transactions.length} ${
+        filtered.length === 1 ? 'MOVIMIENTO' : 'MOVIMIENTOS'
+      }`
+    : `${filtered.length} ${filtered.length === 1 ? 'MOVIMIENTO' : 'MOVIMIENTOS'}`;
+
+  const handleLoadMore = async () => {
+    setLoadingMore(true);
+    setLoadMoreError(null);
+    try {
+      await loadMoreTransactions();
+    } catch {
+      setLoadMoreError('No se pudieron cargar más movimientos. Inténtalo de nuevo.');
+    } finally {
+      setLoadingMore(false);
+    }
   };
 
   return (
@@ -162,9 +214,7 @@ export function TransactionsScreen({
       <View style={styles.header}>
         <View style={styles.headerTop}>
           <View>
-            <Text style={[styles.kicker, { color: colors.brass }]}>
-              {filtered.length} {filtered.length === 1 ? 'MOVIMIENTO' : 'MOVIMIENTOS'}
-            </Text>
+            <Text style={[styles.kicker, { color: colors.brass }]}>{countLabel}</Text>
             <Text style={[styles.title, { color: colors.ink }]}>Movimientos</Text>
           </View>
           <View style={styles.headerRight}>
@@ -281,85 +331,182 @@ export function TransactionsScreen({
           <Chip
             label="Todos"
             selected={typeFilter === 'all'}
-            onPress={() => setTypeFilter('all')}
+            onPress={() => handleTypeFilter('all')}
             colors={colors}
           />
           <Chip
             label="Gastos"
             selected={typeFilter === 'expense'}
-            onPress={() => setTypeFilter('expense')}
+            onPress={() => handleTypeFilter('expense')}
             colors={colors}
           />
           <Chip
             label="Ingresos"
             selected={typeFilter === 'income'}
-            onPress={() => setTypeFilter('income')}
+            onPress={() => handleTypeFilter('income')}
             colors={colors}
           />
           <Chip
             label="Transferencias"
             selected={typeFilter === 'transfer'}
-            onPress={() => setTypeFilter('transfer')}
+            onPress={() => handleTypeFilter('transfer')}
             colors={colors}
           />
         </ScrollView>
 
-        {accounts.length > 1 ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipStrip}>
-            <Chip
-              label="Todas las cuentas"
-              selected={accountFilter === null}
-              onPress={() => setAccountFilter(null)}
-              colors={colors}
-            />
-            {accounts.map((acc) => (
-              <Chip
-                key={acc.id}
-                label={acc.name}
-                selected={accountFilter === acc.id}
-                onPress={() =>
-                  setAccountFilter((cur) => (cur === acc.id ? null : acc.id))
-                }
-                colors={colors}
-              />
-            ))}
-          </ScrollView>
-        ) : null}
+        <TouchableOpacity
+          style={[
+            styles.filterToggle,
+            { backgroundColor: colors.surface, borderColor: colors.borderStrong },
+          ]}
+          onPress={() => setFiltersOpen((v) => !v)}
+          accessibilityRole="button"
+          accessibilityLabel={
+            filtersOpen
+              ? 'Ocultar filtros de cuenta y categoría'
+              : 'Mostrar filtros de cuenta y categoría'
+          }
+          accessibilityState={{ expanded: filtersOpen }}
+        >
+          <Filter size={15} color={colors.ink} />
+          <Text style={[styles.filterToggleText, { color: colors.ink }]}>
+            FILTRAR{dropdownFilterCount > 0 ? ` (${dropdownFilterCount})` : ''}
+          </Text>
+          {filtersOpen ? (
+            <ChevronUp size={16} color={colors.muted} />
+          ) : (
+            <ChevronDown size={16} color={colors.muted} />
+          )}
+        </TouchableOpacity>
 
-        {typeFilter !== 'transfer' ? (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipStrip}>
-            <Chip
-              label="Todas las categorías"
-              selected={categoryFilter === null}
-              onPress={() => setCategoryFilter(null)}
-              colors={colors}
-            />
-            {categories
-              .filter((c) => typeFilter === 'all' || c.type === typeFilter)
-              .map((cat) => (
-                <Chip
-                  key={cat.id}
-                  label={cat.name}
-                  selected={categoryFilter === cat.id}
-                  onPress={() =>
-                    setCategoryFilter((cur) => (cur === cat.id ? null : cat.id))
-                  }
-                  colors={colors}
-                />
-              ))}
-          </ScrollView>
+        {filtersOpen ? (
+          <View
+            style={[
+              styles.filterPanel,
+              { backgroundColor: colors.surfaceAlt, borderColor: colors.rule },
+            ]}
+          >
+            {accounts.length > 1 ? (
+              <View style={styles.filterGroup}>
+                <Text style={[styles.filterGroupLabel, { color: colors.muted }]}>
+                  CUENTA
+                </Text>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.chipStrip}
+                >
+                  <Chip
+                    label="Todas las cuentas"
+                    selected={accountFilter === null}
+                    onPress={() => setAccountFilter(null)}
+                    colors={colors}
+                  />
+                  {accounts.map((acc) => (
+                    <Chip
+                      key={acc.id}
+                      label={acc.name}
+                      selected={accountFilter === acc.id}
+                      onPress={() =>
+                        setAccountFilter((cur) => (cur === acc.id ? null : acc.id))
+                      }
+                      colors={colors}
+                    />
+                  ))}
+                </ScrollView>
+              </View>
+            ) : null}
+
+            {typeFilter !== 'transfer' ? (
+              <View style={styles.filterGroup}>
+                <Text style={[styles.filterGroupLabel, { color: colors.muted }]}>
+                  CATEGORÍA
+                </Text>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.chipStrip}
+                >
+                  <Chip
+                    label="Todas las categorías"
+                    selected={categoryFilter === null}
+                    onPress={() => setCategoryFilter(null)}
+                    colors={colors}
+                  />
+                  {categories
+                    .filter((c) => typeFilter === 'all' || c.type === typeFilter)
+                    .map((cat) => (
+                      <Chip
+                        key={cat.id}
+                        label={cat.name}
+                        selected={categoryFilter === cat.id}
+                        onPress={() =>
+                          setCategoryFilter((cur) => (cur === cat.id ? null : cat.id))
+                        }
+                        colors={colors}
+                      />
+                    ))}
+                </ScrollView>
+              </View>
+            ) : null}
+
+            {accounts.length <= 1 && typeFilter === 'transfer' ? (
+              <Text style={[styles.filterEmptyText, { color: colors.muted }]}>
+                No hay más filtros disponibles para transferencias.
+              </Text>
+            ) : null}
+          </View>
         ) : null}
 
         {hasFilters ? (
-          <TouchableOpacity
-            style={styles.clearRow}
-            onPress={clearFilters}
-            accessibilityRole="button"
-            accessibilityLabel="Limpiar filtros"
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-          >
-            <StampBadge label="LIMPIAR FILTROS" colors={colors} tone="brass" />
-          </TouchableOpacity>
+          <View style={styles.activeFilters}>
+            {activeFilterCount > 0 ? (
+              <>
+                <Text style={[styles.filterGroupLabel, { color: colors.muted }]}>
+                  FILTROS ACTIVOS
+                </Text>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.chipStrip}
+                >
+                  {activeTypeLabel ? (
+                    <Chip
+                      label={`${activeTypeLabel} ✕`}
+                      selected
+                      onPress={() => handleTypeFilter('all')}
+                      colors={colors}
+                    />
+                  ) : null}
+                  {activeAccountName ? (
+                    <Chip
+                      label={`${activeAccountName} ✕`}
+                      selected
+                      onPress={() => setAccountFilter(null)}
+                      colors={colors}
+                    />
+                  ) : null}
+                  {activeCategoryName ? (
+                    <Chip
+                      label={`${activeCategoryName} ✕`}
+                      selected
+                      onPress={() => setCategoryFilter(null)}
+                      colors={colors}
+                    />
+                  ) : null}
+                </ScrollView>
+              </>
+            ) : null}
+            <TouchableOpacity
+              style={styles.clearRow}
+              onPress={clearFilters}
+              accessibilityRole="button"
+              accessibilityLabel="Limpiar filtros"
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <StampBadge label="LIMPIAR FILTROS" colors={colors} tone="brass" />
+            </TouchableOpacity>
+          </View>
         ) : null}
       </View>
 
@@ -422,6 +569,34 @@ export function TransactionsScreen({
           </PaperCard>
         ))
       )}
+
+      {transactions.length < transactionsTotal ? (
+        <PaperCard colors={colors}>
+          <View style={styles.moreWrap}>
+            <Text style={[styles.moreText, { color: colors.muted }]}>
+              Mostrando {transactions.length} de {transactionsTotal} movimientos.
+              {hasFilters
+                ? ' Los filtros se aplican solo a los movimientos cargados.'
+                : ''}
+            </Text>
+            {loadMoreError ? (
+              <Text
+                style={[styles.fieldError, { color: colors.expense }]}
+                accessibilityLiveRegion="polite"
+              >
+                {loadMoreError}
+              </Text>
+            ) : null}
+            <InkButton
+              label={loadingMore ? 'Cargando...' : 'Cargar movimientos anteriores'}
+              variant="outline"
+              disabled={loadingMore}
+              onPress={() => void handleLoadMore()}
+              colors={colors}
+            />
+          </View>
+        </PaperCard>
+      ) : null}
     </ScrollView>
   );
 }
@@ -536,8 +711,65 @@ const styles = StyleSheet.create({
   chipStrip: {
     gap: 7,
   },
+  filterToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 8,
+    minHeight: 48,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderWidth: 1,
+    borderBottomWidth: 2.5,
+    borderRadius: RADIUS.sm,
+  },
+  filterToggleText: {
+    fontFamily: TYPO.mono,
+    fontSize: 11,
+    letterSpacing: 0.8,
+    fontWeight: '700',
+  },
+  filterPanel: {
+    borderWidth: 1,
+    borderRadius: RADIUS.sm,
+    padding: 12,
+    gap: 12,
+  },
+  filterGroup: {
+    gap: 6,
+  },
+  filterGroupLabel: {
+    fontFamily: TYPO.mono,
+    fontSize: 11,
+    letterSpacing: 1,
+    fontWeight: '700',
+  },
+  filterEmptyText: {
+    fontFamily: TYPO.sans,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  activeFilters: {
+    gap: 6,
+  },
   clearRow: {
     alignSelf: 'flex-start',
+  },
+  moreWrap: {
+    padding: 16,
+    gap: 10,
+  },
+  moreText: {
+    fontFamily: TYPO.sans,
+    fontSize: 13,
+    lineHeight: 19,
+    textAlign: 'center',
+  },
+  fieldError: {
+    fontFamily: TYPO.sans,
+    fontSize: 12,
+    lineHeight: 17,
+    textAlign: 'center',
   },
   dateBanner: {
     flexDirection: 'row',

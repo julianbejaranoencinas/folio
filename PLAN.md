@@ -46,9 +46,9 @@
 
 | # | Paso | Depende de | Verificación | Tamaño | Estado |
 |---|------|------------|--------------|--------|--------|
-| 5.1 | Validación en línea junto al campo (monto, cuenta, saldos) y botón Guardar deshabilitado hasta válido en registro rápido, cuenta y onboarding | 2.2 | Manual: casos inválidos muestran error junto al campo, sin alertas genéricas | L | pendiente |
-| 5.2 | Filtros del Registro: un desplegable «Filtrar» para cuenta/categoría y etiquetas de filtros activos con la cuenta de resultados | 3.1 | Manual: búsqueda + filtros activos visibles y quitables | M | pendiente |
-| 5.3 | Límite silencioso de 500 movimientos: spike sobre las consultas (totales del mes incluidos) y luego paginación/carga bajo demanda o aviso visible del límite | spike | Manual: buscar un movimiento antiguo o ver el aviso; totales del mes correctos | M/L | pendiente |
+| 5.1 | Validación en línea junto al campo (monto, cuenta, saldos) y botón Guardar deshabilitado hasta válido en registro rápido, cuenta y onboarding | 2.2 | Manual: casos inválidos muestran error junto al campo, sin alertas genéricas | L | hecho |
+| 5.2 | Filtros del Registro: un desplegable «Filtrar» para cuenta/categoría y etiquetas de filtros activos con la cuenta de resultados | 3.1 | Manual: búsqueda + filtros activos visibles y quitables | M | hecho |
+| 5.3 | Límite silencioso de 500 movimientos: spike sobre las consultas (totales del mes incluidos) y luego paginación/carga bajo demanda o aviso visible del límite | spike | Manual: buscar un movimiento antiguo o ver el aviso; totales del mes correctos | M/L | hecho |
 
 **Checkpoint:** sin alertas genéricas al guardar, filtros resumidos y límite de datos explícito o eliminado.
 
@@ -86,9 +86,27 @@
 - 4.0 `hecho` — Decisión del usuario (2027-01-02): opción **A**, insignia «Pronto» para Plan y Análisis. Anotada en «Desviaciones».
 - 4.1 `hecho` — `LedgerTabBar`: insignia «Pronto» bajo las pestañas Plan y Análisis (y etiqueta accesible «Plan, próximamente» / «Análisis, próximamente»). `PlaceholderTabs`: encabezado de sección «Pronto» con subtítulo «Esta sección aún no está disponible. Esto es una vista previa.» en Plan y Análisis; filas de vista previa sin `onPress` (0 elementos pulsables verificados); icono de campana del mapa de calor sustituido por `Calendar`. Evidencia: `npm run typecheck` → exit 0. Prueba manual en dispositivo pendiente (APK de la fase 4).
 
-**Checkpoint Fase 4:** `typecheck` en verde. Prueba visual en dispositivo pendiente con el APK de la fase 4.
+**Checkpoint Fase 4:** `typecheck` en verde. Prueba visual en dispositivo pendiente con el APK de la fase 4 (build cancelada por el usuario; se verificará con el APK final).
+
+### Fase 5
+- 5.1 `hecho` — Validación en línea y botón deshabilitado en los tres formularios:
+  - `QuickEntryModal`: errores junto al monto («Ingresa un monto mayor a cero.» / «Completa la operación para obtener un monto.»), cuenta («No hay cuentas activas…»), cuenta destino (falta segunda cuenta o destino igual al origen) y monto de destino en transferencias multidivisa; `Guardar`/`Actualizar` deshabilitado hasta que todo es válido; se eliminaron las alertas genéricas de validación.
+  - `AccountModal`: error junto a nombre y saldo inicial, bordes en color de error, `Guardar` deshabilitado hasta válido; sin alertas de validación.
+  - `OnboardingScreen`: error junto a nombre y saldo inicial, `Comenzar` deshabilitado hasta válido; sin alertas de validación.
+  - Se conservan solo alertas de confirmación (eliminar/archivar) y de error inesperado de guardado.
+  - Evidencia: `npm run typecheck` → exit 0; `Alert.alert` restantes revisadas (solo confirmaciones/errores de guardado).
+- 5.2 `hecho` — `TransactionsScreen`: chips de tipo siempre visibles; desplegable «Filtrar (N)» con cuentas y categorías; etiquetas de filtros activos quitables (tipo, cuenta, categoría) y «Limpiar filtros»; contador de cabecera «X DE Y MOVIMIENTOS» con filtros activos; al cambiar el tipo se limpia la categoría si deja de ser compatible. Evidencia: `npm run typecheck` → exit 0.
+- 5.3 `hecho` — Spike: `refreshAll` cargaba solo 500 movimientos y `HomeScreen` calculaba los totales del mes sobre ese subconjunto (se perdían los antiguos y, con >500 en el mes, el total podía quedar corto). Solución:
+  - `repository.ts`: `listTransactions` acepta `offset` paginado (tope 10.000 por consulta) y se añaden `countTransactions()` y `listTransactionsForMonth(month)` (sin tope, solo el mes).
+  - `AppContext`: `transactionsTotal`, `monthTransactions` (mes completo desde la base) y `loadMoreTransactions()` que añade la siguiente página de 500 sin duplicados; se conserva lo cargado tras guardar/editar.
+  - `HomeScreen`: los KPI del mes usan `monthTransactions` (totales correctos aunque haya más de 500 movimientos).
+  - `TransactionsScreen`: pie «Mostrando X de Y movimientos» con botón «Cargar movimientos anteriores» y aviso de que los filtros se aplican solo a lo cargado; error en línea si falla la carga.
+  - Evidencia: `npm run typecheck` → exit 0.
+
+**Checkpoint Fase 5:** `typecheck` en verde. Prueba manual pendiente en dispositivo (APK final): errores junto al campo, filtros plegados/etiquetas activas, buscar un movimiento antiguo con «Cargar más» y totales del mes.
 
 ## Desviaciones
 
 - 2027-01-02 — Por indicación del usuario no se compila hasta la fase 3. Las fases 1–3 se acumulan en la rama `fix/auditoria-fases-1-3` (PR en borrador, sin fusionar a `main`) y el build/Release se hará al cerrar la fase 3.
 - 2027-01-02 — Decisión del usuario para la fase 4 (paso 4.0): **opción A**, mostrar plan y análisis como «Pronto» en lugar de construir una versión mínima funcional.
+- 2027-01-02 — El usuario cancela la compilación del APK de la fase 4 tras el merge (run `53329740561` cancelado; no se publicó Release nueva; la última sigue siendo v1.0.0-b11). Indicación: las fases 4–6 se compilarán al final de todo, con autorización expresa. La fase 5 se deja en rama + PR sin fusionar a `main` para no disparar el build automático.
