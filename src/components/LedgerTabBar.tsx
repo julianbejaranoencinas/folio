@@ -30,7 +30,8 @@ export function LedgerTabBar({
   const renderTab = (
     id: AppTab,
     label: string,
-    Icon: LucideIcon
+    Icon: LucideIcon,
+    soon = false
   ) => {
     const active = activeTab === id;
     return (
@@ -39,7 +40,7 @@ export function LedgerTabBar({
         activeOpacity={0.7}
         onPress={() => onSelectTab(id)}
         accessibilityRole="tab"
-        accessibilityLabel={label}
+        accessibilityLabel={soon ? `${label}, próximamente` : label}
         accessibilityState={{ selected: active }}
         style={styles.tabBtn}
       >
@@ -64,6 +65,16 @@ export function LedgerTabBar({
         >
           {label}
         </Text>
+        {soon ? (
+          <View
+            style={[
+              styles.soonBadge,
+              { backgroundColor: colors.brassBg, borderColor: colors.brass },
+            ]}
+          >
+            <Text style={[styles.soonBadgeText, { color: colors.brass }]}>Pronto</Text>
+          </View>
+        ) : null}
       </TouchableOpacity>
     );
   };
@@ -98,8 +109,8 @@ export function LedgerTabBar({
         <Plus size={22} color={colors.inverseInk} strokeWidth={2.5} />
       </TouchableOpacity>
 
-      {renderTab('plan', 'Plan', Target)}
-      {renderTab('analytics', 'Análisis', BarChart3)}
+      {renderTab('plan', 'Plan', Target, true)}
+      {renderTab('analytics', 'Análisis', BarChart3, true)}
     </View>
   );
 }
@@ -131,6 +142,20 @@ const styles = StyleSheet.create({
     fontFamily: TYPO.mono,
     fontSize: 11,
     letterSpacing: 0.2,
+    textTransform: 'uppercase',
+  },
+  soonBadge: {
+    borderWidth: 1,
+    borderRadius: 2,
+    paddingHorizontal: 4,
+    paddingVertical: 1,
+    marginTop: 1,
+  },
+  soonBadgeText: {
+    fontFamily: TYPO.mono,
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 0.3,
     textTransform: 'uppercase',
   },
   addStamp: {

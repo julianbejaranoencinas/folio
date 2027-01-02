@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { BarChart3, Bell, Check, PiggyBank, Repeat, Target, X } from 'lucide-react-native';
+import { BarChart3, Calendar, Check, PiggyBank, Repeat, Target, X } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CURRENCIES } from '../constants/currencies';
 import { useApp } from '../context/AppContext';
@@ -38,7 +38,8 @@ export function PlanPlaceholderScreen() {
 
       <PaperCard colors={colors} accentTone="brass">
         <SectionHeader
-          title="Próximamente"
+          title="Pronto"
+          subtitle="Esta sección aún no está disponible. Esto es una vista previa."
           colors={colors}
           accentTone="brass"
         />
@@ -91,8 +92,8 @@ export function AnalyticsPlaceholderScreen() {
 
       <PaperCard colors={colors} accentTone="accent">
         <SectionHeader
-          title="Gráficos"
-          subtitle="Resúmenes visuales de tus finanzas"
+          title="Pronto"
+          subtitle="Esta sección aún no está disponible. Esto es una vista previa."
           colors={colors}
           accentTone="accent"
         />
@@ -124,7 +125,7 @@ export function AnalyticsPlaceholderScreen() {
           last
           leading={
             <InkTile colors={colors} tone="expense">
-              <Bell size={17} color={colors.expense} />
+              <Calendar size={17} color={colors.expense} />
             </InkTile>
           }
         />
