@@ -27,6 +27,7 @@
     },
     "plugins": [
       "./plugins/withSecurityHardening",
+      "./plugins/withReleaseSigning",
       "expo-sqlite",
       [
         "expo-local-authentication",
