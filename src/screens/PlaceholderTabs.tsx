@@ -5,6 +5,7 @@ import {
   Modal,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TouchableOpacity,
   View,
@@ -143,8 +144,15 @@ export function QuickSettingsModal({
   onClose: () => void;
   onOpenCategories: () => void;
 }) {
-  const { colors, settings, setThemeMode, selectBaseCurrency, exportBackup, importBackup } =
-    useApp();
+  const {
+    colors,
+    settings,
+    setThemeMode,
+    toggleDiscreet,
+    selectBaseCurrency,
+    exportBackup,
+    importBackup,
+  } = useApp();
   const insets = useSafeAreaInsets();
   const [backupBusy, setBackupBusy] = useState(false);
 
@@ -256,6 +264,36 @@ export function QuickSettingsModal({
                     colors={colors}
                   />
                 ))}
+              </View>
+            </PaperCard>
+
+            <PaperCard colors={colors} accentTone="ink">
+              <SectionHeader
+                title="Privacidad"
+                subtitle="Cómo se muestran tus saldos"
+                colors={colors}
+                accentTone="ink"
+              />
+              <View style={styles.privacyRow}>
+                <View style={styles.privacyTextWrap}>
+                  <Text style={[styles.privacyTitle, { color: colors.ink }]}>
+                    Modo discreto
+                  </Text>
+                  <Text style={[styles.privacySub, { color: colors.muted }]}>
+                    Oculta los montos en Inicio y Movimientos. También puedes activarlo con el
+                    botón de ojo.
+                  </Text>
+                </View>
+                <Switch
+                  value={settings.discreetMode}
+                  onValueChange={() => void toggleDiscreet()}
+                  trackColor={{ false: colors.rule, true: colors.brass }}
+                  thumbColor={settings.discreetMode ? colors.surface : colors.muted}
+                  ios_backgroundColor={colors.rule}
+                  accessibilityRole="switch"
+                  accessibilityLabel="Modo discreto"
+                  accessibilityState={{ checked: settings.discreetMode }}
+                />
               </View>
             </PaperCard>
 
@@ -412,6 +450,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
     padding: 14,
+  },
+  privacyRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    minHeight: 48,
+  },
+  privacyTextWrap: {
+    flex: 1,
+    gap: 2,
+  },
+  privacyTitle: {
+    fontFamily: TYPO.sans,
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  privacySub: {
+    fontFamily: TYPO.sans,
+    fontSize: 12,
+    lineHeight: 17,
   },
   backupButtons: {
     gap: 10,
