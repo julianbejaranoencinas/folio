@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useColorScheme } from 'react-native';
 import {
   BackupImportCounts,
@@ -6,6 +6,7 @@ import {
   clearManualExchangeRate,
   createAccount,
   createCategory,
+  countTransactions,
   createTemplate,
   createTransaction,
   deleteCategory,
@@ -18,6 +19,7 @@ import {
   getTemplates,
   incrementTemplateUse,
   listTransactions,
+  listTransactionsForMonth,
   setManualExchangeRate,
   TransactionInput,
   updateAccount,
@@ -39,6 +41,9 @@ import {
   Transaction,
   TransactionType,
 } from '../types/finance';
+import { currentMonthKey } from '../utils/format';
+
+const TX_PAGE_SIZE = 500;
 
 const DEFAULT_SETTINGS: AppSettings = {
   baseCurrency: 'BOB',
@@ -61,11 +66,14 @@ interface AppContextValue {
   categories: Category[];
   rates: ExchangeRate[];
   transactions: Transaction[];
+  transactionsTotal: number;
+  monthTransactions: Transaction[];
   templates: TemplateItem[];
   syncingRates: boolean;
   lastSyncMessage: string | null;
   refreshAll: () => Promise<void>;
   retryLoad: () => Promise<void>;
+  loadMoreTransactions: () => Promise<void>;
   setThemeMode: (mode: ThemeMode) => Promise<void>;
   toggleDiscreet: () => Promise<void>;
   selectBaseCurrency: (code: string) => Promise<void>;
@@ -125,27 +133,56 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [categories, setCategories] = useState<Category[]>([]);
   const [rates, setRates] = useState<ExchangeRate[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [transactionsTotal, setTransactionsTotal] = useState(0);
+  const [monthTransactions, setMonthTransactions] = useState<Transaction[]>([]);
   const [templates, setTemplates] = useState<TemplateItem[]>([]);
   const [syncingRates, setSyncingRates] = useState(false);
   const [lastSyncMessage, setLastSyncMessage] = useState<string | null>(null);
+  const txLimitRef = useRef(TX_PAGE_SIZE);
 
   const refreshAll = useCallback(async () => {
-    const [nextSettings, nextAccounts, nextCategories, nextRates, nextTx, nextTemplates] =
-      await Promise.all([
-        getSettings(),
-        getAccounts(false),
-        getCategories(),
-        getExchangeRates(),
-        listTransactions({ limit: 500 }),
-        getTemplates(),
-      ]);
+    const monthKey = currentMonthKey();
+    const [
+      nextSettings,
+      nextAccounts,
+      nextCategories,
+      nextRates,
+      nextTx,
+      nextTotal,
+      nextMonthTx,
+      nextTemplates,
+    ] = await Promise.all([
+      getSettings(),
+      getAccounts(false),
+      getCategories(),
+      getExchangeRates(),
+      listTransactions({ limit: txLimitRef.current }),
+      countTransactions(),
+      listTransactionsForMonth(monthKey),
+      getTemplates(),
+    ]);
     setSettings(nextSettings);
     setAccounts(nextAccounts);
     setCategories(nextCategories);
     setRates(nextRates);
     setTransactions(nextTx);
+    setTransactionsTotal(nextTotal);
+    setMonthTransactions(nextMonthTx);
     setTemplates(nextTemplates);
   }, []);
+
+  const loadMoreTransactions = useCallback(async () => {
+    const offset = transactions.length;
+    const [nextTx, nextTotal] = await Promise.all([
+      listTransactions({ limit: TX_PAGE_SIZE, offset }),
+      countTransactions(),
+    ]);
+    const seen = new Set(transactions.map((tx) => tx.id));
+    const merged = [...transactions, ...nextTx.filter((tx) => !seen.has(tx.id))];
+    txLimitRef.current = Math.max(txLimitRef.current, merged.length);
+    setTransactions(merged);
+    setTransactionsTotal(nextTotal);
+  }, [transactions]);
 
   const retryLoad = useCallback(async () => {
     try {
@@ -394,11 +431,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       categories,
       rates,
       transactions,
+      transactionsTotal,
+      monthTransactions,
       templates,
       syncingRates,
       lastSyncMessage,
       refreshAll,
       retryLoad,
+      loadMoreTransactions,
       setThemeMode,
       toggleDiscreet,
       selectBaseCurrency,
@@ -430,11 +470,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       categories,
       rates,
       transactions,
+      transactionsTotal,
+      monthTransactions,
       templates,
       syncingRates,
       lastSyncMessage,
       refreshAll,
       retryLoad,
+      loadMoreTransactions,
       setThemeMode,
       toggleDiscreet,
       selectBaseCurrency,

@@ -23,7 +23,7 @@ import { useApp } from '../context/AppContext';
 import { convertAmount } from '../services/exchangeRates';
 import { monoNum, PaperPalette, RADIUS, TYPO } from '../theme/paper';
 import { Account, AccountType, Transaction } from '../types/finance';
-import { currentMonthKey, formatRate, formatRelativeSync } from '../utils/format';
+import { formatRate, formatRelativeSync } from '../utils/format';
 import { AccountGlyph } from '../components/CategoryIcon';
 import {
   AmountText,
@@ -107,6 +107,7 @@ export function HomeScreen({
     categories,
     rates,
     transactions,
+    monthTransactions,
     syncingRates,
     lastSyncMessage,
     setThemeMode,
@@ -141,11 +142,9 @@ export function HomeScreen({
   }, [accounts, rates, settings.baseCurrency]);
 
   const monthStats = useMemo(() => {
-    const monthKey = currentMonthKey();
     let income = 0;
     let expense = 0;
-    for (const tx of transactions) {
-      if (!tx.date.startsWith(monthKey)) continue;
+    for (const tx of monthTransactions) {
       if (tx.type === 'income') {
         income += convertAmount(
           tx.amount,
@@ -165,7 +164,7 @@ export function HomeScreen({
       }
     }
     return { income, expense, net: income - expense };
-  }, [transactions, rates, settings.baseCurrency]);
+  }, [monthTransactions, rates, settings.baseCurrency]);
 
   const recentTx = useMemo(() => transactions.slice(0, 5), [transactions]);
 

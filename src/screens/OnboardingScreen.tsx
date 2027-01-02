@@ -42,6 +42,8 @@ export function OnboardingScreen() {
   const [accountCurrency, setAccountCurrency] = useState('BOB');
   const [balanceInput, setBalanceInput] = useState('0');
   const [saving, setSaving] = useState(false);
+  const [nameTouched, setNameTouched] = useState(false);
+  const [balanceTouched, setBalanceTouched] = useState(false);
 
   const filteredCurrencies = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -59,31 +61,37 @@ export function OnboardingScreen() {
     return Number.isFinite(parsed) ? parsed : 0;
   }, [balanceInput]);
 
+  const cleanAccountName = accountName.trim();
+  const nameInvalid = cleanAccountName.length === 0;
+  const balanceRaw = balanceInput.trim();
+  const parsedBalanceValue = balanceRaw === '' ? 0 : parseDecimalInput(balanceRaw);
+  const balanceValid = Number.isFinite(parsedBalanceValue);
+  const canFinish = !nameInvalid && balanceValid;
+  const nameError =
+    nameTouched && nameInvalid ? 'Escribe un nombre para la cuenta.' : null;
+  const balanceError =
+    balanceTouched && !balanceValid
+      ? 'Escribe un saldo válido (ej. 1500,50).'
+      : null;
+
   const handleNext = () => {
     setAccountCurrency(baseCurrency);
+    setNameTouched(false);
+    setBalanceTouched(false);
     setStep(2);
   };
 
   const handleFinish = async () => {
-    const cleanName = accountName.trim();
-    if (!cleanName) {
-      Alert.alert('Nombre requerido', 'Ingresa un nombre para tu primera cuenta.');
-      return;
-    }
-    const parsedBalance = balanceInput.trim() === '' ? 0 : parseDecimalInput(balanceInput);
-    if (!Number.isFinite(parsedBalance)) {
-      Alert.alert('Monto inválido', 'Verifica el saldo inicial ingresado.');
-      return;
-    }
+    if (!canFinish) return;
 
     setSaving(true);
     try {
       await completeOnboarding({
         baseCurrency,
-        accountName: cleanName,
+        accountName: cleanAccountName,
         accountType,
         accountCurrency,
-        initialBalance: parsedBalance,
+        initialBalance: parsedBalanceValue,
       });
     } catch (err) {
       Alert.alert(
@@ -327,18 +335,31 @@ export function OnboardingScreen() {
                   </Text>
                   <TextInput
                     value={accountName}
-                    onChangeText={setAccountName}
+                    onChangeText={(value) => {
+                      setAccountName(value);
+                      setNameTouched(true);
+                    }}
+                    onBlur={() => setNameTouched(true)}
                     placeholder="Ej. Efectivo, Banco Unión, Billetera..."
                     placeholderTextColor={colors.muted}
+                    accessibilityLabel="Nombre de la cuenta"
                     style={[
                       styles.input,
                       {
                         color: colors.ink,
-                        borderColor: colors.borderStrong,
+                        borderColor: nameError ? colors.expense : colors.borderStrong,
                         backgroundColor: colors.bg,
                       },
                     ]}
                   />
+                  {nameError ? (
+                    <Text
+                      style={[styles.fieldError, { color: colors.expense }]}
+                      accessibilityLiveRegion="polite"
+                    >
+                      {nameError}
+                    </Text>
+                  ) : null}
 
                   <Text style={[styles.fieldLabel, styles.fieldSpacer, { color: colors.muted }]}>
                     CLASE DE CUENTA
@@ -360,20 +381,33 @@ export function OnboardingScreen() {
                   </Text>
                   <TextInput
                     value={balanceInput}
-                    onChangeText={setBalanceInput}
+                    onChangeText={(value) => {
+                      setBalanceInput(value);
+                      setBalanceTouched(true);
+                    }}
+                    onBlur={() => setBalanceTouched(true)}
                     keyboardType="decimal-pad"
                     placeholder="0.00"
                     placeholderTextColor={colors.muted}
+                    accessibilityLabel={`Saldo inicial en ${accountCurrency}`}
                     style={[
                       styles.input,
                       styles.amountInput,
                       {
                         color: colors.ink,
-                        borderColor: colors.borderStrong,
+                        borderColor: balanceError ? colors.expense : colors.borderStrong,
                         backgroundColor: colors.bg,
                       },
                     ]}
                   />
+                  {balanceError ? (
+                    <Text
+                      style={[styles.fieldError, { color: colors.expense }]}
+                      accessibilityLiveRegion="polite"
+                    >
+                      {balanceError}
+                    </Text>
+                  ) : null}
 
                 </View>
               </PaperCard>
@@ -397,7 +431,7 @@ export function OnboardingScreen() {
                 label={saving ? 'Guardando...' : 'Comenzar'}
                 onPress={handleFinish}
                 colors={colors}
-                disabled={saving}
+                disabled={saving || !canFinish}
                 style={styles.flex}
               />
             </View>
@@ -595,6 +629,12 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: '700',
     textAlign: 'right',
+  },
+  fieldError: {
+    fontFamily: TYPO.sans,
+    fontSize: 12,
+    lineHeight: 17,
+    marginTop: 6,
   },
   chipWrap: {
     flexDirection: 'row',

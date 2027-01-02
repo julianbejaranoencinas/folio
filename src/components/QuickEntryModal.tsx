@@ -98,6 +98,7 @@ export function QuickEntryModal({
   const [frequentIds, setFrequentIds] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [usedTemplateId, setUsedTemplateId] = useState<string | null>(null);
+  const [amountTouched, setAmountTouched] = useState(false);
 
   // Initialize form whenever modal opens
   useEffect(() => {
@@ -122,6 +123,7 @@ export function QuickEntryModal({
       setSaveAsTemplate(false);
       setTemplateTitle('');
       setUsedTemplateId(null);
+      setAmountTouched(false);
     } else {
       setTxType('expense');
       setExpr('0');
@@ -135,6 +137,7 @@ export function QuickEntryModal({
       setSaveAsTemplate(false);
       setTemplateTitle('');
       setUsedTemplateId(null);
+      setAmountTouched(false);
     }
   }, [visible, editingTx, initialAccountId, accounts, categories]);
 
@@ -195,6 +198,25 @@ export function QuickEntryModal({
     );
   }, [isMultiCurrencyTransfer, srcAccount, dstAccount, evaluatedAmount, rates, settings.baseCurrency]);
 
+  const cleanCustomToAmount = customToAmount.trim();
+  const parsedCustomToAmount =
+    cleanCustomToAmount === '' ? null : parseDecimalInput(cleanCustomToAmount);
+  const customToAmountValid =
+    parsedCustomToAmount === null ||
+    (Number.isFinite(parsedCustomToAmount) && parsedCustomToAmount > 0);
+  const amountValid =
+    evaluatedAmount !== null && Number.isFinite(evaluatedAmount) && evaluatedAmount > 0;
+  const destinationValid = txType !== 'transfer' || Boolean(dstAccount);
+  const canSave =
+    Boolean(srcAccount) && amountValid && destinationValid && customToAmountValid;
+
+  const amountError =
+    amountTouched && !amountValid
+      ? evaluatedAmount === null
+        ? 'Completa la operación para obtener un monto.'
+        : 'Ingresa un monto mayor a cero.'
+      : null;
+
   const handleSelectType = (next: TransactionType) => {
     tapFeedback();
     setTxType(next);
@@ -232,6 +254,7 @@ export function QuickEntryModal({
 
   const handleKeyPress = (key: string) => {
     tapFeedback();
+    setAmountTouched(true);
 
     if (key === 'C') {
       setExpr('0');
@@ -292,29 +315,14 @@ export function QuickEntryModal({
   };
 
   const handleSave = async () => {
-    if (!srcAccount) {
-      Alert.alert('Sin cuenta', 'Crea una cuenta primero.');
-      return;
-    }
-    const finalAmount = evaluateExpression(expr);
-    if (finalAmount === null || !Number.isFinite(finalAmount) || finalAmount <= 0) {
-      Alert.alert('Monto inválido', 'Ingresa un monto válido mayor a cero.');
-      return;
-    }
+    if (!canSave || !srcAccount || evaluatedAmount === null) return;
+    const finalAmount = evaluatedAmount;
 
     let resolvedToAmount: number | null = null;
     if (txType === 'transfer') {
-      if (!dstAccount) {
-        Alert.alert('Cuenta destino', 'Necesitas al menos dos cuentas para transferir.');
-        return;
-      }
-      if (isMultiCurrencyTransfer && customToAmount.trim() !== '') {
-        const parsedCustom = parseDecimalInput(customToAmount);
-        if (!Number.isFinite(parsedCustom) || parsedCustom <= 0) {
-          Alert.alert('Monto destino inválido', 'Verifica el monto convertido de destino.');
-          return;
-        }
-        resolvedToAmount = parsedCustom;
+      if (!dstAccount) return;
+      if (isMultiCurrencyTransfer && cleanCustomToAmount !== '' && parsedCustomToAmount !== null) {
+        resolvedToAmount = parsedCustomToAmount;
       } else if (isMultiCurrencyTransfer) {
         resolvedToAmount = Math.round(autoConvertedToAmount * 100) / 100;
       } else {
@@ -572,6 +580,14 @@ export function QuickEntryModal({
                       : formatExpressionDisplay(expr)}
                   </Text>
                 </View>
+                {amountError ? (
+                  <Text
+                    style={[styles.fieldError, { color: colors.expense }]}
+                    accessibilityLiveRegion="polite"
+                  >
+                    {amountError}
+                  </Text>
+                ) : null}
               </View>
 
               {/* Built-in Numeric Keypad + Basic Calculator */}
@@ -723,6 +739,14 @@ export function QuickEntryModal({
                   );
                 })}
               </ScrollView>
+              {!srcAccount ? (
+                <Text
+                  style={[styles.fieldError, { color: colors.expense }]}
+                  accessibilityLiveRegion="polite"
+                >
+                  No hay cuentas activas. Crea una cuenta para registrar movimientos.
+                </Text>
+              ) : null}
             </View>
 
             {/* Destination Account for Transfers */}
@@ -732,7 +756,10 @@ export function QuickEntryModal({
                   CUENTA DE DESTINO
                 </Text>
                 {accounts.length < 2 ? (
-                  <Text style={[styles.warnText, { color: colors.expense }]}>
+                  <Text
+                    style={[styles.fieldError, { color: colors.expense }]}
+                    accessibilityLiveRegion="polite"
+                  >
                     Crea al menos una segunda cuenta para hacer transferencias.
                   </Text>
                 ) : (
@@ -767,6 +794,14 @@ export function QuickEntryModal({
                           );
                         })}
                     </ScrollView>
+                    {!dstAccount ? (
+                      <Text
+                        style={[styles.fieldError, { color: colors.expense }]}
+                        accessibilityLiveRegion="polite"
+                      >
+                        Elige una cuenta de destino distinta a la de origen.
+                      </Text>
+                    ) : null}
 
                     {isMultiCurrencyTransfer && dstAccount ? (
                       <View
@@ -789,11 +824,19 @@ export function QuickEntryModal({
                             styles.fxInput,
                             {
                               color: colors.ink,
-                              borderColor: colors.accent,
+                              borderColor: customToAmountValid ? colors.accent : colors.expense,
                               backgroundColor: colors.surface,
                             },
                           ]}
                         />
+                        {!customToAmountValid ? (
+                          <Text
+                            style={[styles.fieldError, { color: colors.expense }]}
+                            accessibilityLiveRegion="polite"
+                          >
+                            Escribe un monto de destino válido mayor a cero.
+                          </Text>
+                        ) : null}
                       </View>
                     ) : null}
                   </>
@@ -940,7 +983,7 @@ export function QuickEntryModal({
               }
               onPress={() => void handleSave()}
               colors={colors}
-              disabled={saving}
+              disabled={saving || !canSave}
             />
           </View>
         </View>
@@ -1162,6 +1205,11 @@ const styles = StyleSheet.create({
   warnText: {
     fontFamily: TYPO.sans,
     fontSize: 12.5,
+  },
+  fieldError: {
+    fontFamily: TYPO.sans,
+    fontSize: 12,
+    lineHeight: 17,
   },
   fxTransferBox: {
     borderWidth: 1,

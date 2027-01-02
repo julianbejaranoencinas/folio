@@ -2,7 +2,7 @@
 
 Aplicación Android de finanzas personales **100% offline-first**, minimalista y con estética de **papel / hoja contable**, construida con **React Native + Expo (TypeScript)** y compilada en la nube con **GitHub Actions**.
 
-## Características principales
+## Características actuales
 
 - **Diseño "Paper" (Papel y tinta)**:
   - Modo claro en papel cálido (`#F8F5EE` / `#FAF9F6`), tinta `#1F1F1F`, bordes finos y mucho espacio en blanco.
@@ -12,24 +12,22 @@ Aplicación Android de finanzas personales **100% offline-first**, minimalista y
 - **100% local (`expo-sqlite`)**:
   - Tus datos financieros viven exclusivamente en tu dispositivo.
   - Exportación e importación de respaldo completo en **JSON**.
-  - Exportación de movimientos en **CSV**.
 - **Multi-moneda con BOB y monedas de Latinoamérica**:
   - Selección de moneda principal al iniciar (incluye **BOB — Boliviano**, USD, EUR, ARS, BRL, CLP, COP, MXN, PEN, UYU, PYG y más).
-  - Actualización automática de tasas de cambio desde API gratuita cuando hay internet, con caché local para uso offline y opción de **tasa manual**.
-- **Módulos completos**:
+  - Actualización automática de tasas de cambio desde API gratuita cuando hay internet, con caché local para uso offline y opción de **tasa fija**.
+- **Cuentas y movimientos**:
   - Cuentas múltiples (efectivo, banco, débito, crédito, billetera) y **transferencias** (incluso entre distintas monedas).
   - **Entrada ultrarrápida** con teclado numérico integrado, calculadora básica (`+ - × ÷`), categorías frecuentes y plantillas.
-  - **Presupuestos mensuales** por categoría con alertas al **80%** y **100%**.
-  - **Metas de ahorro** con progreso visual y aportes desde tus cuentas.
-  - **Gastos/ingresos recurrentes y suscripciones** con recordatorios locales configurables.
-- **Análisis y gráficos SVG**:
-  - Flujo de caja mensual (ingresos vs. gastos vs. balance neto).
-  - Desglose por categoría (donut + barras con % y comparativa vs. mes anterior).
-  - Evolución del patrimonio neto (`3M`, `6M`, `1A`, `Todo`).
-  - Mapa de calor diario de gastos (calendario).
+  - Historial de movimientos con búsqueda, filtros por tipo, cuenta y categoría, y carga por páginas.
+  - Resumen de ingresos, gastos y balance del mes en Inicio, además del patrimonio consolidado.
 - **Seguridad y privacidad**:
-  - Bloqueo opcional con biometría/PIN (`expo-local-authentication`).
-  - Modo discreto (botón de ojo para ocultar saldos), activable y desactivable.
+  - Sin backend, servidor propio, analítica, telemetría ni rastreadores.
+  - **Modo discreto** para ocultar montos en pantalla: botón de ojo en Inicio y Movimientos, y control en Ajustes rápidos.
+  - No incluye bloqueo con biometría/PIN ni cifrado adicional de la base de datos local; protege el acceso con el bloqueo de tu teléfono.
+
+## Próximamente (aún no disponible)
+
+Las pestañas **Plan** y **Análisis** están marcadas como «Pronto» dentro de la app. Todavía no ofrecen presupuestos, metas de ahorro, gastos recurrentes, suscripciones ni gráficos.
 
 ## Compilar el APK en la nube (GitHub Actions)
 
