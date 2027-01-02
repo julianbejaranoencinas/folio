@@ -56,8 +56,8 @@
 
 | # | Paso | Depende de | Verificación | Tamaño | Estado |
 |---|------|------------|--------------|--------|--------|
-| 6.1 | Spike: qué campos de ajustes (biometría, notificaciones, alertas de presupuesto) se usan de verdad hoy | — | Lista de campos con/sin uso anotada aquí | S | pendiente |
-| 6.2 | Según el spike y decisión del usuario: mostrar los controles reales en Ajustes rápidos (incluido modo discreto) o retirar campos y promesas del README | 6.1 | Manual: cada ajuste visible hace exactamente lo que dice | M | pendiente |
+| 6.1 | Spike: qué campos de ajustes (biometría, notificaciones, alertas de presupuesto) se usan de verdad hoy | — | Lista de campos con/sin uso anotada aquí | S | hecho |
+| 6.2 | Según el spike y decisión del usuario: mostrar los controles reales en Ajustes rápidos (incluido modo discreto) o retirar campos y promesas del README | 6.1 | Manual: cada ajuste visible hace exactamente lo que dice | M | hecho |
 
 **Checkpoint:** no queda ningún ajuste visible sin efecto ni ninguna promesa sin control.
 
@@ -105,8 +105,25 @@
 
 **Checkpoint Fase 5:** `typecheck` en verde. Prueba manual pendiente en dispositivo (APK final): errores junto al campo, filtros plegados/etiquetas activas, buscar un movimiento antiguo con «Cargar más» y totales del mes.
 
+### Fase 6
+- 6.1 `hecho` — Spike de ajustes:
+  - **En uso**: `themeMode` (selector en Ajustes rápidos y botón sol/luna en Inicio), `discreetMode` (botón de ojo en Inicio y Movimientos; `toggleDiscreet`), `baseCurrency`, `onboardingDone` y `lastRatesSync`.
+  - **Guardados sin uso real**: `biometricEnabled`, `notificationsEnabled`, `budgetAlertsEnabled` (solo se leen/escriben en repositorio y respaldos; ningún control ni código los usa). No hay presupuestos, metas, suscripciones, notificaciones ni CSV en la app.
+  - Promesas falsas detectadas en `README.md` (CSV, presupuestos con alertas, metas, recurrentes/suscripciones, gráficos, biometría) y en `SECURITY.md` (datos de presupuestos/metas/suscripciones, biometría/PIN, CSV).
+- 6.2 `hecho` — Decisión del usuario: opción honesta.
+  - `QuickSettingsModal` (`PlaceholderTabs.tsx`): nueva tarjeta **Privacidad** con interruptor real de **Modo discreto** (`Switch`, rol accesible, sincronizado con `settings.discreetMode`/`toggleDiscreet`), que hace lo mismo que el botón de ojo.
+  - Los campos `biometricEnabled`, `notificationsEnabled` y `budgetAlertsEnabled` se conservan solo como datos internos para compatibilidad con respaldos antiguos; no se muestran controles ni se promete nada.
+  - `README.md`: reescrito a «Características actuales» reales (sin CSV, presupuestos, metas, suscripciones, gráficos ni biometría) y sección «Próximamente» para Plan/Análisis.
+  - `SECURITY.md`: corregidos los datos almacenados y la sección de privacidad/seguridad (solo modo discreto; sin biometría/PIN ni cifrado adicional; recomendación de usar el bloqueo del teléfono); eliminada la instrucción de activar bloqueo biométrico en «Ajustes → Seguridad».
+  - Evidencia: `npm run typecheck` → exit 0; búsqueda de promesas falsas en README/SECURITY sin coincidencias.
+  - Prueba manual en dispositivo pendiente (APK final): activar/desactivar modo discreto desde Ajustes rápidos y verificar que se refleja en Inicio/Movimientos.
+
+**Checkpoint Fase 6:** `typecheck` en verde. Prueba manual pendiente con el APK final: cada ajuste visible hace exactamente lo que dice y ninguna promesa del README/SECURITY queda sin control.
+
 ## Desviaciones
 
 - 2027-01-02 — Por indicación del usuario no se compila hasta la fase 3. Las fases 1–3 se acumulan en la rama `fix/auditoria-fases-1-3` (PR en borrador, sin fusionar a `main`) y el build/Release se hará al cerrar la fase 3.
 - 2027-01-02 — Decisión del usuario para la fase 4 (paso 4.0): **opción A**, mostrar plan y análisis como «Pronto» en lugar de construir una versión mínima funcional.
 - 2027-01-02 — El usuario cancela la compilación del APK de la fase 4 tras el merge (run `53329740561` cancelado; no se publicó Release nueva; la última sigue siendo v1.0.0-b11). Indicación: las fases 4–6 se compilarán al final de todo, con autorización expresa. La fase 5 se deja en rama + PR sin fusionar a `main` para no disparar el build automático.
+- 2027-01-02 — La fase 6 se trabaja en la rama `fix/fase-6-ajustes-honestos`, apilada sobre `fix/fase-5-formularios-filtros-datos`, para no fusionar nada a `main` ni disparar la compilación antes de la autorización final.
+- 2027-01-02 — Fase 6 (paso 6.2), decisión del usuario: opción honesta — mostrar solo controles reales (modo discreto) y retirar promesas falsas de README/SECURITY; no se construyen biometría, notificaciones ni presupuestos en esta fase.
