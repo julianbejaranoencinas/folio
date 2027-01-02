@@ -45,18 +45,52 @@ jobs:
       - name: Verificar TypeScript
         run: npx tsc --noEmit
 
+      - name: Preparar clave de firma
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::Falta el secreto ANDROID_KEYSTORE_BASE64 del repositorio."
+            exit 1
+          fi
+          mkdir -p "$RUNNER_TEMP/signing"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/signing/release.keystore"
+          chmod 600 "$RUNNER_TEMP/signing/release.keystore"
+
       - name: Generar proyecto Android nativo (Expo Prebuild)
         env:
           CI: '1'
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/signing/release.keystore
+          ANDROID_VERSION_CODE: ${{ github.run_number }}
         run: npx expo prebuild --platform android --clean --no-install
 
       - name: Compilar APK Release (standalone offline)
         working-directory: android
         env:
           NODE_ENV: production
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/signing/release.keystore
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Verificar firma del APK
+        continue-on-error: true
+        run: |
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          APKSIGNER=$(ls -1 "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/*/apksigner 2>/dev/null | tail -n 1 || true)
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs "$APK"
+          else
+            echo "apksigner no encontrado; se omite la verificación."
+            keytool -printcert -jarfile "$APK" || true
+          fi
+
+      - name: Limpiar clave de firma temporal
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/signing"
 
       - name: Preparar APK y suma SHA-256
         run: |
