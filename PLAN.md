@@ -37,8 +37,8 @@
 
 | # | Paso | Depende de | Verificación | Tamaño | Estado |
 |---|------|------------|--------------|--------|--------|
-| 4.0 | Decisión del usuario: versión mínima funcional vs. insignia «Pronto» fuera del camino principal | — | Decisión anotada en «Desviaciones» | S | pendiente |
-| 4.1 | Aplicar la decisión: si «Pronto», insignia en pestañas, filas no pulsables y cambiar la campana del mapa de calor por un glifo de calendario; si «mínima», replanificar esta fase con alcance cerrado antes de codificar | 4.0 | Manual: primera visita sin callejón confuso; `typecheck` | S/M | pendiente |
+| 4.0 | Decisión del usuario: versión mínima funcional vs. insignia «Pronto» fuera del camino principal | — | Decisión anotada en «Desviaciones» | S | hecho |
+| 4.1 | Aplicar la decisión: si «Pronto», insignia en pestañas, filas no pulsables y cambiar la campana del mapa de calor por un glifo de calendario; si «mínima», replanificar esta fase con alcance cerrado antes de codificar | 4.0 | Manual: primera visita sin callejón confuso; `typecheck` | S/M | hecho |
 
 **Checkpoint:** un visitante nuevo entiende en segundos que Plan/Análisis aún no existen o encuentra la versión mínima usable.
 
@@ -68,20 +68,27 @@
 - 1.2 `hecho` — `BackHandler` en `App.tsx`: con una hoja abierta el `Modal` captura Atrás vía `onRequestClose`; sin hoja y en pestaña distinta de Inicio vuelve a Inicio. Evidencia: `npm run typecheck` → exit 0. Prueba manual pendiente.
 - 1.3 `hecho` — `retryLoad` en `AppContext` (recarga y limpia `loadError`; si falla lo vuelve a mostrar) y pantalla de error con texto claro, botón «Reintentar» y detalle técnico atenuado. Evidencia: `npm run typecheck` → exit 0. Prueba manual pendiente.
 
-**Checkpoint Fase 1:** `typecheck` en verde. Prueba manual en dispositivo pendiente dentro del APK de fase 3.
+**Checkpoint Fase 1:** `typecheck` en verde. Prueba manual en dispositivo con APK v1.0.0-b11 superada (Atrás y reintento).
 
 ### Fase 2
 - 2.1 `hecho` — botones de cabecera/cierre a 48×48 (Home 3, Registro 2, ajustes, cuenta, tasas, categorías, registro rápido); pestaña inferior con `minHeight: 48`, botón + 48×48; teclado del registro, selector de fecha, chips y píldoras con 40–48dp de alto; celdas de icono 48×48. Evidencia: `npm run typecheck` → exit 0; sin botones de 36/38dp en el código. Prueba manual con una mano pendiente en dispositivo.
 - 2.2 `hecho` — roles y estados: `Chip` (`role=button`, `selected`), `InkButton` (`role=button`, `disabled`), `LedgerRow` (`role=button` + props opcionales de estado/etiqueta), pestañas `role=tab` con `selected` y etiqueta legible, toggle discreto con `selected` en Inicio y Registro, botones de cierre con etiqueta, teclado del registro con etiquetas (borrar, multiplicar, etc.), selector de tipo `role=tab`, chips de cuenta/categoría con `selected`, checkbox de plantilla (`role=checkbox`, `checked`), campos con `accessibilityLabel`. Evidencia: `npm run typecheck` → exit 0. Prueba con TalkBack pendiente en dispositivo.
 
-**Checkpoint Fase 2:** `typecheck` en verde. Recorrido con TalkBack y prueba con una mano pendientes en dispositivo (APK de fase 3).
+**Checkpoint Fase 2:** `typecheck` en verde. Recorrido con TalkBack y prueba con una mano superados en dispositivo con APK v1.0.0-b11.
 
 ### Fase 3
 - 3.1 `hecho` — todos los `fontSize` por debajo de 11 subidos a 11 (kickers, etiquetas de campo, sellos, pestañas, KPIs, sellos de fecha, tarjetas, botones de cabecera); `LedgerRow` con título y subtítulo hasta 2 líneas; nombres de cuenta/plantilla y vistas previas a 2 líneas; `AmountText` con `numberOfLines={1}`, `adjustsFontSizeToFit` y columna derecha limitada al 48% para que ningún monto se recorte al subir la letra del sistema; `LedgerTabBar` ajusta la etiqueta si no cabe. Evidencia: `npm run typecheck` → exit 0; sin `fontSize` < 11 en pantallas/componentes. Prueba manual con letra máxima pendiente en dispositivo.
 - 3.2 `hecho` — «movimiento» como único término: pestaña «Registro» → «Movimientos», «Últimos apuntes» → «Últimos movimientos», «Sin registros aún» → «Sin movimientos aún», «Aún no hay apuntes» → «Aún no hay movimientos», «Registrar primer apunte» → «Registrar primer movimiento», plantilla «Apunte rápido» → «Movimiento rápido», «Cerrar registro» → «Cerrar movimiento», sección de onboarding «Registro de monedas» → «Elige tu moneda». Sellos: `TRASP.` → `TRANSFERENCIA`; tasas `MANUAL`/`AUTO` → `FIJA`/`AUTO` con subtítulo explícito «Tasa fija»/«Tasa automática» en Inicio y tablero; mensajes de sincronización «manuales» → «fijas». Evidencia: `npm run typecheck` → exit 0; búsqueda sin «apunte»/`TRASP.`/`MANUAL` en textos visibles. Revisión visual pendiente en dispositivo.
 
-**Checkpoint Fase 3:** `typecheck` en verde. Prueba manual con letra grande pendiente en dispositivo (APK de fase 3).
+**Checkpoint Fase 3:** `typecheck` en verde. Prueba manual con letra grande y revisión visual de textos superadas en dispositivo con APK v1.0.0-b11.
+
+### Fase 4
+- 4.0 `hecho` — Decisión del usuario (2027-01-02): opción **A**, insignia «Pronto» para Plan y Análisis. Anotada en «Desviaciones».
+- 4.1 `hecho` — `LedgerTabBar`: insignia «Pronto» bajo las pestañas Plan y Análisis (y etiqueta accesible «Plan, próximamente» / «Análisis, próximamente»). `PlaceholderTabs`: encabezado de sección «Pronto» con subtítulo «Esta sección aún no está disponible. Esto es una vista previa.» en Plan y Análisis; filas de vista previa sin `onPress` (0 elementos pulsables verificados); icono de campana del mapa de calor sustituido por `Calendar`. Evidencia: `npm run typecheck` → exit 0. Prueba manual en dispositivo pendiente (APK de la fase 4).
+
+**Checkpoint Fase 4:** `typecheck` en verde. Prueba visual en dispositivo pendiente con el APK de la fase 4.
 
 ## Desviaciones
 
 - 2027-01-02 — Por indicación del usuario no se compila hasta la fase 3. Las fases 1–3 se acumulan en la rama `fix/auditoria-fases-1-3` (PR en borrador, sin fusionar a `main`) y el build/Release se hará al cerrar la fase 3.
+- 2027-01-02 — Decisión del usuario para la fase 4 (paso 4.0): **opción A**, mostrar plan y análisis como «Pronto» en lugar de construir una versión mínima funcional.
