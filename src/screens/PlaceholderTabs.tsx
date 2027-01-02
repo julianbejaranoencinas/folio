@@ -356,7 +356,7 @@ const styles = StyleSheet.create({
   },
   kicker: {
     fontFamily: TYPO.mono,
-    fontSize: 9.5,
+    fontSize: 11,
     letterSpacing: 1.4,
     fontWeight: '700',
   },

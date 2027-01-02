@@ -368,7 +368,7 @@ export function TransactionsScreen({
         <PaperCard colors={colors}>
           <View style={styles.emptyWrap}>
             <Text style={[styles.emptyTitle, { color: colors.ink }]}>
-              {hasFilters ? 'Sin coincidencias' : 'Aún no hay apuntes'}
+              {hasFilters ? 'Sin coincidencias' : 'Aún no hay movimientos'}
             </Text>
             <Text style={[styles.emptySub, { color: colors.muted }]}>
               {hasFilters
@@ -443,7 +443,7 @@ const styles = StyleSheet.create({
   },
   kicker: {
     fontFamily: TYPO.mono,
-    fontSize: 9.5,
+    fontSize: 11,
     letterSpacing: 1.4,
     fontWeight: '700',
     marginBottom: 1,
@@ -481,7 +481,7 @@ const styles = StyleSheet.create({
   },
   addBtnText: {
     fontFamily: TYPO.mono,
-    fontSize: 10.5,
+    fontSize: 11,
     letterSpacing: 0.8,
     fontWeight: '700',
   },
@@ -499,7 +499,7 @@ const styles = StyleSheet.create({
   },
   sumLabel: {
     fontFamily: TYPO.mono,
-    fontSize: 8.5,
+    fontSize: 11,
     letterSpacing: 1,
     fontWeight: '700',
     marginBottom: 3,
@@ -549,7 +549,7 @@ const styles = StyleSheet.create({
   },
   dateBannerTitle: {
     fontFamily: TYPO.mono,
-    fontSize: 10.5,
+    fontSize: 11,
     letterSpacing: 1.1,
     fontWeight: '700',
   },

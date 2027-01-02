@@ -405,8 +405,8 @@ export function HomeScreen({
       {/* Recent Transactions Ledger */}
       <PaperCard colors={colors} accentTone="brass">
         <SectionHeader
-          title="Últimos apuntes"
-          subtitle={recentTx.length > 0 ? 'Toca para editar o anular' : 'Sin registros aún'}
+          title="Últimos movimientos"
+          subtitle={recentTx.length > 0 ? 'Toca para editar o anular' : 'Sin movimientos aún'}
           colors={colors}
           accentTone="brass"
           right={
@@ -428,7 +428,7 @@ export function HomeScreen({
               Registra tu primer gasto, ingreso o transferencia con el botón + de abajo.
             </Text>
             <InkButton
-              label="Registrar primer apunte"
+              label="Registrar primer movimiento"
               variant="outline"
               onPress={() => onOpenQuickAdd()}
               colors={colors}
@@ -494,7 +494,7 @@ export function HomeScreen({
             <LedgerRow
               key={rate.code}
               title={meta.name}
-              subtitle={`1 ${settings.baseCurrency} = ${formatRate(rate.rateFromBase)} ${rate.code}`}
+              subtitle={`1 ${settings.baseCurrency} = ${formatRate(rate.rateFromBase)} ${rate.code} · ${rate.isManual ? 'Tasa fija' : 'Tasa automática'}`}
               colors={colors}
               striped={idx % 2 === 1}
               last={idx === Math.min(featuredRates.length, 4) - 1}
@@ -513,7 +513,7 @@ export function HomeScreen({
               }
               metaBadge={
                 <StampBadge
-                  label={rate.isManual ? 'MANUAL' : 'AUTO'}
+                  label={rate.isManual ? 'FIJA' : 'AUTO'}
                   colors={colors}
                   tone={rate.isManual ? 'brass' : 'accent'}
                 />
@@ -574,8 +574,8 @@ const styles = StyleSheet.create({
   },
   edition: {
     fontFamily: TYPO.mono,
-    fontSize: 9.5,
-    letterSpacing: 1.5,
+    fontSize: 11,
+    letterSpacing: 1.2,
     fontWeight: '700',
     marginBottom: 1,
   },
@@ -612,8 +612,8 @@ const styles = StyleSheet.create({
   },
   heroLabel: {
     fontFamily: TYPO.mono,
-    fontSize: 10,
-    letterSpacing: 1.4,
+    fontSize: 11,
+    letterSpacing: 1.1,
     fontWeight: '700',
   },
   heroAmount: {
@@ -639,8 +639,8 @@ const styles = StyleSheet.create({
   },
   kpiLabel: {
     fontFamily: TYPO.mono,
-    fontSize: 8.5,
-    letterSpacing: 0.9,
+    fontSize: 11,
+    letterSpacing: 0.4,
     fontWeight: '700',
     marginBottom: 3,
   },
@@ -668,8 +668,8 @@ const styles = StyleSheet.create({
   },
   headerPillText: {
     fontFamily: TYPO.mono,
-    fontSize: 10,
-    letterSpacing: 0.9,
+    fontSize: 11,
+    letterSpacing: 0.5,
     fontWeight: '700',
   },
   linkAction: {
@@ -679,8 +679,8 @@ const styles = StyleSheet.create({
   },
   linkActionText: {
     fontFamily: TYPO.mono,
-    fontSize: 10,
-    letterSpacing: 0.9,
+    fontSize: 11,
+    letterSpacing: 0.6,
     fontWeight: '700',
   },
   accountAmount: {
@@ -712,7 +712,7 @@ const styles = StyleSheet.create({
   },
   rateCodeTile: {
     ...monoNum,
-    fontSize: 10.5,
+    fontSize: 11,
     fontWeight: '700',
   },
   rateRight: {
@@ -734,8 +734,8 @@ const styles = StyleSheet.create({
   },
   cardFooterText: {
     fontFamily: TYPO.mono,
-    fontSize: 10,
-    letterSpacing: 1.1,
+    fontSize: 11,
+    letterSpacing: 0.8,
     fontWeight: '700',
   },
 });

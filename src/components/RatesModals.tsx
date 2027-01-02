@@ -76,13 +76,13 @@ export function RatesBoardModal({
                     <LedgerRow
                       key={rate.code}
                       title={`${rate.code} — ${meta.name}`}
-                      subtitle="Toca para editar la tasa"
+                      subtitle={`${rate.isManual ? 'Tasa fija' : 'Tasa automática'} · Toca para editar`}
                       colors={colors}
                       striped={idx % 2 === 1}
                       last={idx === arr.length - 1}
                       metaBadge={
                         <StampBadge
-                          label={rate.isManual ? 'MANUAL' : 'AUTO'}
+                          label={rate.isManual ? 'FIJA' : 'AUTO'}
                           colors={colors}
                           tone={rate.isManual ? 'brass' : 'accent'}
                         />
@@ -153,7 +153,7 @@ export function EditRateModal({
               <Text style={[styles.title, { color: colors.ink }]}>
                 Tasa fija · {editingRate?.code}
               </Text>
-              <StampBadge label="MANUAL" colors={colors} tone="brass" />
+              <StampBadge label="FIJA" colors={colors} tone="brass" />
             </View>
             <Text style={[styles.dialogSub, { color: colors.inkSoft }]}>
               ¿Cuántos {editingRate?.code} equivalen a 1 {settings.baseCurrency}?
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   },
   kicker: {
     fontFamily: TYPO.mono,
-    fontSize: 9,
+    fontSize: 11,
     letterSpacing: 1.4,
     fontWeight: '700',
     marginBottom: 2,

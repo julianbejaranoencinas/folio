@@ -58,6 +58,9 @@ export function LedgerTabBar({
               fontWeight: active ? '700' : '500',
             },
           ]}
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.85}
         >
           {label}
         </Text>
@@ -77,7 +80,7 @@ export function LedgerTabBar({
       ]}
     >
       {renderTab('home', 'Inicio', Home)}
-      {renderTab('ledger', 'Registro', BookOpenText)}
+      {renderTab('ledger', 'Movimientos', BookOpenText)}
 
       <TouchableOpacity
         activeOpacity={0.8}
@@ -126,8 +129,8 @@ const styles = StyleSheet.create({
   },
   tabLabel: {
     fontFamily: TYPO.mono,
-    fontSize: 9,
-    letterSpacing: 0.8,
+    fontSize: 11,
+    letterSpacing: 0.2,
     textTransform: 'uppercase',
   },
   addStamp: {

@@ -28,8 +28,8 @@
 
 | # | Paso | Depende de | Verificación | Tamaño | Estado |
 |---|------|------------|--------------|--------|--------|
-| 3.1 | Suelo legible de tipografía en etiquetas (KPI, pestañas, sellos) y filas de movimientos con hasta 2 líneas | 2.1 | Manual con la escala de letra del sistema al máximo: sin recortes en montos | M | pendiente |
-| 3.2 | Unificar términos: un solo nombre para movimiento en toda la app, sellos `TRASP.`/`MANUAL`/`AUTO` explicados o sustituidos | — | Revisión visual pantalla a pantalla; `typecheck` | S | pendiente |
+| 3.1 | Suelo legible de tipografía en etiquetas (KPI, pestañas, sellos) y filas de movimientos con hasta 2 líneas | 2.1 | Manual con la escala de letra del sistema al máximo: sin recortes en montos | M | hecho |
+| 3.2 | Unificar términos: un solo nombre para movimiento en toda la app, sellos `TRASP.`/`MANUAL`/`AUTO` explicados o sustituidos | — | Revisión visual pantalla a pantalla; `typecheck` | S | hecho |
 
 **Checkpoint:** prueba con letra grande superada y glosario de términos aplicado en Inicio, Registro y tasas.
 
@@ -75,6 +75,12 @@
 - 2.2 `hecho` — roles y estados: `Chip` (`role=button`, `selected`), `InkButton` (`role=button`, `disabled`), `LedgerRow` (`role=button` + props opcionales de estado/etiqueta), pestañas `role=tab` con `selected` y etiqueta legible, toggle discreto con `selected` en Inicio y Registro, botones de cierre con etiqueta, teclado del registro con etiquetas (borrar, multiplicar, etc.), selector de tipo `role=tab`, chips de cuenta/categoría con `selected`, checkbox de plantilla (`role=checkbox`, `checked`), campos con `accessibilityLabel`. Evidencia: `npm run typecheck` → exit 0. Prueba con TalkBack pendiente en dispositivo.
 
 **Checkpoint Fase 2:** `typecheck` en verde. Recorrido con TalkBack y prueba con una mano pendientes en dispositivo (APK de fase 3).
+
+### Fase 3
+- 3.1 `hecho` — todos los `fontSize` por debajo de 11 subidos a 11 (kickers, etiquetas de campo, sellos, pestañas, KPIs, sellos de fecha, tarjetas, botones de cabecera); `LedgerRow` con título y subtítulo hasta 2 líneas; nombres de cuenta/plantilla y vistas previas a 2 líneas; `AmountText` con `numberOfLines={1}`, `adjustsFontSizeToFit` y columna derecha limitada al 48% para que ningún monto se recorte al subir la letra del sistema; `LedgerTabBar` ajusta la etiqueta si no cabe. Evidencia: `npm run typecheck` → exit 0; sin `fontSize` < 11 en pantallas/componentes. Prueba manual con letra máxima pendiente en dispositivo.
+- 3.2 `hecho` — «movimiento» como único término: pestaña «Registro» → «Movimientos», «Últimos apuntes» → «Últimos movimientos», «Sin registros aún» → «Sin movimientos aún», «Aún no hay apuntes» → «Aún no hay movimientos», «Registrar primer apunte» → «Registrar primer movimiento», plantilla «Apunte rápido» → «Movimiento rápido», «Cerrar registro» → «Cerrar movimiento», sección de onboarding «Registro de monedas» → «Elige tu moneda». Sellos: `TRASP.` → `TRANSFERENCIA`; tasas `MANUAL`/`AUTO` → `FIJA`/`AUTO` con subtítulo explícito «Tasa fija»/«Tasa automática» en Inicio y tablero; mensajes de sincronización «manuales» → «fijas». Evidencia: `npm run typecheck` → exit 0; búsqueda sin «apunte»/`TRASP.`/`MANUAL` en textos visibles. Revisión visual pendiente en dispositivo.
+
+**Checkpoint Fase 3:** `typecheck` en verde. Prueba manual con letra grande pendiente en dispositivo (APK de fase 3).
 
 ## Desviaciones
 

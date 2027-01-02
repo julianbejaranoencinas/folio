@@ -351,7 +351,7 @@ export function QuickEntryModal({
           templateTitle.trim() ||
           note.trim() ||
           categories.find((c) => c.id === categoryId)?.name ||
-          'Apunte rápido';
+          'Movimiento rápido';
         await saveTemplate({
           title,
           type: txType,
@@ -455,7 +455,7 @@ export function QuickEntryModal({
                 ]}
                 onPress={onClose}
                 accessibilityRole="button"
-                accessibilityLabel="Cerrar registro"
+                accessibilityLabel="Cerrar movimiento"
               >
                 <X size={18} color={colors.ink} />
               </TouchableOpacity>
@@ -973,7 +973,7 @@ const styles = StyleSheet.create({
   },
   kicker: {
     fontFamily: TYPO.mono,
-    fontSize: 9,
+    fontSize: 11,
     letterSpacing: 1.3,
     fontWeight: '700',
     marginBottom: 1,
@@ -1018,7 +1018,7 @@ const styles = StyleSheet.create({
   },
   typeBtnText: {
     fontFamily: TYPO.mono,
-    fontSize: 10.5,
+    fontSize: 11,
     letterSpacing: 0.9,
     fontWeight: '700',
   },
@@ -1027,7 +1027,7 @@ const styles = StyleSheet.create({
   },
   microLabel: {
     fontFamily: TYPO.mono,
-    fontSize: 9.5,
+    fontSize: 11,
     letterSpacing: 1.1,
     fontWeight: '700',
   },
@@ -1115,7 +1115,7 @@ const styles = StyleSheet.create({
   },
   keyTextSmall: {
     fontFamily: TYPO.mono,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 0.8,
     fontWeight: '700',
   },
@@ -1172,7 +1172,7 @@ const styles = StyleSheet.create({
   },
   fxTransferLabel: {
     fontFamily: TYPO.mono,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 0.8,
     fontWeight: '700',
   },

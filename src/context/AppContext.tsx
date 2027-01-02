@@ -202,7 +202,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (result.ok) {
         const note =
           result.skippedManual > 0
-            ? `Tasas actualizadas. Se mantuvieron ${result.skippedManual} tasas manuales.`
+            ? `Tasas actualizadas. Se mantuvieron ${result.skippedManual} tasas fijas.`
             : 'Tasas actualizadas.';
         setLastSyncMessage(note);
       } else {
@@ -249,7 +249,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     async (code: string, rateFromBase: number) => {
       await setManualExchangeRate(code, rateFromBase);
       await refreshAll();
-      setLastSyncMessage(`Tasa manual guardada para ${code.toUpperCase()}.`);
+      setLastSyncMessage(`Tasa fija guardada para ${code.toUpperCase()}.`);
     },
     [refreshAll]
   );

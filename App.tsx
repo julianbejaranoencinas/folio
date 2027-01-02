@@ -265,7 +265,7 @@ const styles = StyleSheet.create({
   },
   errorDetail: {
     fontFamily: TYPO.mono,
-    fontSize: 10,
+    fontSize: 11,
     textAlign: 'center',
     opacity: 0.7,
   },

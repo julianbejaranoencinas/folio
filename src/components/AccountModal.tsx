@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
   },
   kicker: {
     fontFamily: TYPO.mono,
-    fontSize: 9,
+    fontSize: 11,
     letterSpacing: 1.4,
     fontWeight: '700',
     marginBottom: 2,
@@ -308,7 +308,7 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     fontFamily: TYPO.mono,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 1.2,
     fontWeight: '700',
     marginBottom: 7,

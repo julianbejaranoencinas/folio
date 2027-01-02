@@ -229,13 +229,13 @@ export function LedgerRow({
       {leading ? <View style={styles.ledgerLeading}>{leading}</View> : null}
       <View style={styles.ledgerLeft}>
         <View style={styles.ledgerTitleRow}>
-          <Text style={[styles.ledgerTitle, { color: colors.ink }]} numberOfLines={1}>
+          <Text style={[styles.ledgerTitle, { color: colors.ink }]} numberOfLines={2}>
             {title}
           </Text>
           {metaBadge}
         </View>
         {subtitle ? (
-          <Text style={[styles.ledgerSubtitle, { color: colors.muted }]} numberOfLines={1}>
+          <Text style={[styles.ledgerSubtitle, { color: colors.muted }]} numberOfLines={2}>
             {subtitle}
           </Text>
         ) : null}
@@ -314,7 +314,12 @@ export function AmountText({
   const color = getToneColors(colors, tone).fg;
 
   return (
-    <Text style={[styles.amount, { color }, style]}>
+    <Text
+      style={[styles.amount, { color }, style]}
+      numberOfLines={1}
+      adjustsFontSizeToFit
+      minimumFontScale={0.6}
+    >
       {formatMoney(amount, currency, { hidden, showSign, compact })}
     </Text>
   );
@@ -494,15 +499,16 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   stamp: {
+    flexShrink: 0,
     paddingHorizontal: 6,
-    paddingVertical: 2,
+    paddingVertical: 3,
     borderWidth: 1,
     borderRadius: 2,
   },
   stampText: {
     fontFamily: TYPO.mono,
-    fontSize: 9,
-    letterSpacing: 0.9,
+    fontSize: 11,
+    letterSpacing: 0.6,
     fontWeight: '700',
     textTransform: 'uppercase',
   },
@@ -569,6 +575,8 @@ const styles = StyleSheet.create({
   },
   ledgerRight: {
     alignItems: 'flex-end',
+    flexShrink: 0,
+    maxWidth: '48%',
   },
   inkTile: {
     borderWidth: 1,
