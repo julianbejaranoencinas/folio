@@ -442,6 +442,7 @@ export function QuickEntryModal({
                     { borderColor: colors.expense, backgroundColor: colors.expenseBg },
                   ]}
                   onPress={handleDelete}
+                  accessibilityRole="button"
                   accessibilityLabel="Eliminar movimiento"
                 >
                   <Trash2 size={16} color={colors.expense} />
@@ -453,6 +454,8 @@ export function QuickEntryModal({
                   { borderColor: colors.borderStrong, backgroundColor: colors.bg },
                 ]}
                 onPress={onClose}
+                accessibilityRole="button"
+                accessibilityLabel="Cerrar registro"
               >
                 <X size={18} color={colors.ink} />
               </TouchableOpacity>
@@ -479,6 +482,8 @@ export function QuickEntryModal({
                     key={item.id}
                     activeOpacity={0.75}
                     onPress={() => handleSelectType(item.id)}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: active }}
                     style={[
                       styles.typeBtn,
                       active && { backgroundColor: item.fg },
@@ -509,6 +514,8 @@ export function QuickEntryModal({
                       key={tpl.id}
                       onPress={() => handleApplyTemplate(tpl)}
                       onLongPress={() => handleDeleteTemplatePrompt(tpl)}
+                      accessibilityRole="button"
+                      accessibilityHint="Mantén pulsado para quitar la plantilla"
                       style={[
                         styles.tplChip,
                         {
@@ -579,6 +586,22 @@ export function QuickEntryModal({
                           key={k}
                           activeOpacity={0.65}
                           onPress={() => handleKeyPress(k)}
+                          accessibilityRole="button"
+                          accessibilityLabel={
+                            isBackspace
+                              ? 'Borrar'
+                              : k === '×'
+                                ? 'Multiplicar'
+                                : k === '÷'
+                                  ? 'Dividir'
+                                  : k === '+'
+                                    ? 'Sumar'
+                                    : k === '-'
+                                      ? 'Restar'
+                                      : k === '.'
+                                        ? 'Coma decimal'
+                                        : k
+                          }
                           style={[
                             styles.keyBtn,
                             {
@@ -608,6 +631,8 @@ export function QuickEntryModal({
                   <TouchableOpacity
                     activeOpacity={0.65}
                     onPress={() => handleKeyPress('C')}
+                    accessibilityRole="button"
+                    accessibilityLabel="Limpiar"
                     style={[styles.keyBtn, { backgroundColor: colors.expenseBg, borderColor: colors.expense }]}
                   >
                     <Text style={[styles.keyTextSmall, { color: colors.expense }]}>LIMPIAR</Text>
@@ -619,6 +644,8 @@ export function QuickEntryModal({
                         tapFeedback();
                         setDate((d) => shiftIsoDate(d, -1));
                       }}
+                      accessibilityRole="button"
+                      accessibilityLabel="Día anterior"
                       style={styles.dateArrow}
                     >
                       <ChevronLeft size={16} color={colors.ink} />
@@ -628,6 +655,9 @@ export function QuickEntryModal({
                         tapFeedback();
                         setDate(todayIso());
                       }}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Fecha ${formatShortDate(date)}`}
+                      accessibilityHint="Toca para volver a hoy"
                       style={styles.dateCenter}
                     >
                       <Text style={[styles.dateLabel, { color: colors.ink }]}>
@@ -639,6 +669,8 @@ export function QuickEntryModal({
                         tapFeedback();
                         setDate((d) => shiftIsoDate(d, 1));
                       }}
+                      accessibilityRole="button"
+                      accessibilityLabel="Día siguiente"
                       style={styles.dateArrow}
                     >
                       <ChevronRight size={16} color={colors.ink} />
@@ -648,6 +680,8 @@ export function QuickEntryModal({
                   <TouchableOpacity
                     activeOpacity={0.65}
                     onPress={() => handleKeyPress('=')}
+                    accessibilityRole="button"
+                    accessibilityLabel="Igual"
                     style={[styles.keyBtn, { backgroundColor: colors.inverseBg, borderColor: colors.borderStrong }]}
                   >
                     <Text style={[styles.keyText, { color: colors.inverseInk }]}>=</Text>
@@ -671,6 +705,9 @@ export function QuickEntryModal({
                         tapFeedback();
                         setAccountId(acc.id);
                       }}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${acc.name}, ${acc.currency}`}
+                      accessibilityState={{ selected }}
                       style={[
                         styles.selChip,
                         {
@@ -712,6 +749,9 @@ export function QuickEntryModal({
                                 tapFeedback();
                                 setToAccountId(acc.id);
                               }}
+                              accessibilityRole="button"
+                              accessibilityLabel={`${acc.name}, ${acc.currency}`}
+                              accessibilityState={{ selected }}
                               style={[
                                 styles.selChip,
                                 {
@@ -777,6 +817,9 @@ export function QuickEntryModal({
                           tapFeedback();
                           setCategoryId(cat.id);
                         }}
+                        accessibilityRole="button"
+                        accessibilityLabel={cat.name}
+                        accessibilityState={{ selected }}
                         style={[
                           styles.catPill,
                           {
@@ -819,6 +862,7 @@ export function QuickEntryModal({
                   onChangeText={setNote}
                   placeholder="Concepto (ej. Almuerzo, Mercado...)"
                   placeholderTextColor={colors.muted}
+                  accessibilityLabel="Concepto"
                   style={[
                     styles.textInput,
                     styles.noteInput,
@@ -830,6 +874,7 @@ export function QuickEntryModal({
                   onChangeText={setTags}
                   placeholder="#etiqueta"
                   placeholderTextColor={colors.muted}
+                  accessibilityLabel="Etiquetas"
                   style={[
                     styles.textInput,
                     styles.tagInput,
@@ -845,6 +890,9 @@ export function QuickEntryModal({
                 <TouchableOpacity
                   style={styles.checkRow}
                   onPress={() => setSaveAsTemplate((v) => !v)}
+                  accessibilityRole="checkbox"
+                  accessibilityLabel="Guardar como plantilla"
+                  accessibilityState={{ checked: saveAsTemplate }}
                 >
                   <View
                     style={[
@@ -865,6 +913,7 @@ export function QuickEntryModal({
                     onChangeText={setTemplateTitle}
                     placeholder="Nombre de plantilla (ej. Café mañana)"
                     placeholderTextColor={colors.muted}
+                    accessibilityLabel="Nombre de la plantilla"
                     style={[
                       styles.textInput,
                       { color: colors.ink, borderColor: colors.brass, backgroundColor: colors.surface },
@@ -939,8 +988,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   iconBtn: {
-    width: 36,
-    height: 36,
+    width: 48,
+    height: 48,
     borderWidth: 1,
     borderBottomWidth: 2,
     borderRadius: RADIUS.sm,
@@ -961,6 +1010,8 @@ const styles = StyleSheet.create({
   },
   typeBtn: {
     flex: 1,
+    minHeight: 44,
+    justifyContent: 'center',
     paddingVertical: 8,
     borderRadius: 2,
     alignItems: 'center',
@@ -986,9 +1037,11 @@ const styles = StyleSheet.create({
   tplChip: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
+    minHeight: 40,
     paddingHorizontal: 10,
-    paddingVertical: 7,
+    paddingVertical: 8,
     borderWidth: 1,
     borderBottomWidth: 2,
     borderRadius: RADIUS.sm,
@@ -1048,7 +1101,7 @@ const styles = StyleSheet.create({
   },
   keyBtn: {
     flex: 1,
-    height: 44,
+    height: 48,
     borderWidth: 1,
     borderBottomWidth: 2,
     borderRadius: RADIUS.sm,
@@ -1068,7 +1121,7 @@ const styles = StyleSheet.create({
   },
   dateStepper: {
     flex: 2,
-    height: 44,
+    height: 48,
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1,
@@ -1076,13 +1129,16 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.sm,
   },
   dateArrow: {
-    paddingHorizontal: 10,
+    width: 48,
     height: '100%',
+    alignItems: 'center',
     justifyContent: 'center',
   },
   dateCenter: {
     flex: 1,
+    height: '100%',
     alignItems: 'center',
+    justifyContent: 'center',
   },
   dateLabel: {
     fontFamily: TYPO.mono,
@@ -1090,6 +1146,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   selChip: {
+    minHeight: 40,
+    justifyContent: 'center',
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderWidth: 1,
@@ -1136,7 +1194,9 @@ const styles = StyleSheet.create({
   catPill: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 6,
+    minHeight: 40,
     paddingHorizontal: 10,
     paddingVertical: 8,
     borderWidth: 1,
@@ -1174,6 +1234,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 9,
+    minHeight: 48,
   },
   checkbox: {
     width: 18,

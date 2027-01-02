@@ -202,7 +202,9 @@ export function HomeScreen({
                 },
               ]}
               onPress={() => void toggleDiscreet()}
+              accessibilityRole="button"
               accessibilityLabel="Modo discreto"
+              accessibilityState={{ selected: settings.discreetMode }}
             >
               {settings.discreetMode ? (
                 <EyeOff size={17} color={colors.inverseInk} />
@@ -216,6 +218,7 @@ export function HomeScreen({
                 { borderColor: colors.borderStrong, backgroundColor: colors.surface },
               ]}
               onPress={() => void setThemeMode(isDark ? 'light' : 'dark')}
+              accessibilityRole="button"
               accessibilityLabel="Cambiar tema claro u oscuro"
             >
               {isDark ? <Sun size={17} color={colors.brass} /> : <Moon size={17} color={colors.ink} />}
@@ -226,6 +229,7 @@ export function HomeScreen({
                 { borderColor: colors.borderStrong, backgroundColor: colors.surface },
               ]}
               onPress={onOpenSettings}
+              accessibilityRole="button"
               accessibilityLabel="Ajustes generales"
             >
               <Settings size={17} color={colors.ink} />
@@ -331,6 +335,9 @@ export function HomeScreen({
                 { backgroundColor: colors.surface, borderColor: colors.borderStrong },
               ]}
               onPress={onOpenNewAccount}
+              accessibilityRole="button"
+              accessibilityLabel="Nueva cuenta"
+              hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
             >
               <Plus size={13} color={colors.ink} />
               <Text style={[styles.headerPillText, { color: colors.ink }]}>NUEVA</Text>
@@ -403,7 +410,13 @@ export function HomeScreen({
           colors={colors}
           accentTone="brass"
           right={
-            <TouchableOpacity style={styles.linkAction} onPress={onOpenLedger}>
+            <TouchableOpacity
+          style={styles.linkAction}
+          onPress={onOpenLedger}
+          accessibilityRole="button"
+          accessibilityLabel="Ver movimientos"
+          hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
+        >
               <Text style={[styles.linkActionText, { color: colors.brass }]}>VER MOVIMIENTOS</Text>
               <ArrowRight size={13} color={colors.brass} />
             </TouchableOpacity>
@@ -453,6 +466,10 @@ export function HomeScreen({
               ]}
               onPress={() => void syncRates()}
               disabled={syncingRates}
+              accessibilityRole="button"
+              accessibilityLabel="Actualizar tasas"
+              accessibilityState={{ disabled: syncingRates, busy: syncingRates }}
+              hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
             >
               <RefreshCw size={12} color="#FCFBF7" />
               <Text style={[styles.headerPillText, { color: '#FCFBF7' }]}>
@@ -523,6 +540,7 @@ export function HomeScreen({
             { borderTopColor: colors.rule, backgroundColor: colors.surfaceAlt },
           ]}
           onPress={onOpenRatesBoard}
+          accessibilityRole="button"
         >
           <Text style={[styles.cardFooterText, { color: colors.accent }]}>
             VER TABLA COMPLETA DE DIVISAS ({rates.length})
@@ -575,8 +593,8 @@ const styles = StyleSheet.create({
     gap: 7,
   },
   iconBtn: {
-    width: 36,
-    height: 36,
+    width: 48,
+    height: 48,
     borderWidth: 1,
     borderBottomWidth: 2.5,
     borderRadius: RADIUS.sm,
@@ -639,12 +657,14 @@ const styles = StyleSheet.create({
   headerPillBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 4,
+    minHeight: 40,
     borderWidth: 1,
     borderBottomWidth: 2,
     borderRadius: RADIUS.sm,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
   },
   headerPillText: {
     fontFamily: TYPO.mono,
@@ -707,6 +727,8 @@ const styles = StyleSheet.create({
   },
   cardFooterBtn: {
     borderTopWidth: 1,
+    minHeight: 48,
+    justifyContent: 'center',
     paddingVertical: 11,
     alignItems: 'center',
   },

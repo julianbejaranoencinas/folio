@@ -38,6 +38,9 @@ export function LedgerTabBar({
         key={id}
         activeOpacity={0.7}
         onPress={() => onSelectTab(id)}
+        accessibilityRole="tab"
+        accessibilityLabel={label}
+        accessibilityState={{ selected: active }}
         style={styles.tabBtn}
       >
         <View
@@ -73,12 +76,13 @@ export function LedgerTabBar({
         },
       ]}
     >
-      {renderTab('home', 'INICIO', Home)}
-      {renderTab('ledger', 'REGISTRO', BookOpenText)}
+      {renderTab('home', 'Inicio', Home)}
+      {renderTab('ledger', 'Registro', BookOpenText)}
 
       <TouchableOpacity
         activeOpacity={0.8}
         onPress={onPressQuickAdd}
+        accessibilityRole="button"
         style={[
           styles.addStamp,
           {
@@ -91,8 +95,8 @@ export function LedgerTabBar({
         <Plus size={22} color={colors.inverseInk} strokeWidth={2.5} />
       </TouchableOpacity>
 
-      {renderTab('plan', 'PLAN', Target)}
-      {renderTab('analytics', 'ANÁLISIS', BarChart3)}
+      {renderTab('plan', 'Plan', Target)}
+      {renderTab('analytics', 'Análisis', BarChart3)}
     </View>
   );
 }
@@ -108,6 +112,7 @@ const styles = StyleSheet.create({
   },
   tabBtn: {
     flex: 1,
+    minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 4,
@@ -123,10 +128,11 @@ const styles = StyleSheet.create({
     fontFamily: TYPO.mono,
     fontSize: 9,
     letterSpacing: 0.8,
+    textTransform: 'uppercase',
   },
   addStamp: {
     width: 48,
-    height: 44,
+    height: 48,
     borderWidth: 1.5,
     borderBottomWidth: 3,
     borderRadius: RADIUS.sm,

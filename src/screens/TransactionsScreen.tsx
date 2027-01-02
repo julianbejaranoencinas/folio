@@ -177,6 +177,9 @@ export function TransactionsScreen({
                 },
               ]}
               onPress={() => void toggleDiscreet()}
+              accessibilityRole="button"
+              accessibilityLabel="Modo discreto"
+              accessibilityState={{ selected: settings.discreetMode }}
             >
               {settings.discreetMode ? (
                 <EyeOff size={16} color={colors.inverseInk} />
@@ -190,6 +193,8 @@ export function TransactionsScreen({
                 { borderColor: colors.borderStrong, backgroundColor: colors.inverseBg },
               ]}
               onPress={onOpenQuickAdd}
+              accessibilityRole="button"
+              accessibilityLabel="Nuevo movimiento"
             >
               <Plus size={14} color={colors.inverseInk} />
               <Text style={[styles.addBtnText, { color: colors.inverseInk }]}>NUEVO</Text>
@@ -256,10 +261,17 @@ export function TransactionsScreen({
             onChangeText={setSearch}
             placeholder="Buscar nota, #etiqueta, categoría o cuenta..."
             placeholderTextColor={colors.muted}
+            accessibilityLabel="Buscar movimientos"
             style={[styles.searchInput, { color: colors.ink }]}
           />
           {search ? (
-            <TouchableOpacity onPress={() => setSearch('')}>
+            <TouchableOpacity
+              onPress={() => setSearch('')}
+              accessibilityRole="button"
+              accessibilityLabel="Borrar búsqueda"
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+              style={styles.searchClear}
+            >
               <X size={16} color={colors.muted} />
             </TouchableOpacity>
           ) : null}
@@ -339,7 +351,13 @@ export function TransactionsScreen({
         ) : null}
 
         {hasFilters ? (
-          <TouchableOpacity style={styles.clearRow} onPress={clearFilters}>
+          <TouchableOpacity
+            style={styles.clearRow}
+            onPress={clearFilters}
+            accessibilityRole="button"
+            accessibilityLabel="Limpiar filtros"
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
             <StampBadge label="LIMPIAR FILTROS" colors={colors} tone="brass" />
           </TouchableOpacity>
         ) : null}
@@ -442,8 +460,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   iconBtn: {
-    width: 36,
-    height: 36,
+    width: 48,
+    height: 48,
     borderWidth: 1,
     borderBottomWidth: 2.5,
     borderRadius: RADIUS.sm,
@@ -453,9 +471,10 @@ const styles = StyleSheet.create({
   addBtn: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 5,
-    paddingHorizontal: 11,
-    height: 36,
+    paddingHorizontal: 12,
+    height: 48,
     borderWidth: 1,
     borderBottomWidth: 2.5,
     borderRadius: RADIUS.sm,
@@ -507,6 +526,12 @@ const styles = StyleSheet.create({
     fontFamily: TYPO.sans,
     fontSize: 14,
     padding: 0,
+  },
+  searchClear: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   chipStrip: {
     gap: 7,

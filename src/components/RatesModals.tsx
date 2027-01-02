@@ -60,6 +60,8 @@ export function RatesBoardModal({
                 { borderColor: colors.borderStrong, backgroundColor: colors.bg },
               ]}
               onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel="Cerrar tipo de cambio"
             >
               <X size={18} color={colors.ink} />
             </TouchableOpacity>
@@ -184,7 +186,11 @@ export function EditRateModal({
                 style={styles.flex}
               />
             </View>
-            <TouchableOpacity style={styles.cancelLink} onPress={onClose}>
+            <TouchableOpacity
+              style={styles.cancelLink}
+              onPress={onClose}
+              accessibilityRole="button"
+            >
               <Text style={[styles.cancelLinkText, { color: colors.muted }]}>Cancelar</Text>
             </TouchableOpacity>
           </View>
@@ -236,8 +242,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   iconBtn: {
-    width: 38,
-    height: 38,
+    width: 48,
+    height: 48,
     borderWidth: 1,
     borderBottomWidth: 2.5,
     borderRadius: RADIUS.sm,
@@ -285,6 +291,8 @@ const styles = StyleSheet.create({
   },
   cancelLink: {
     alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 48,
     paddingVertical: 6,
   },
   cancelLinkText: {

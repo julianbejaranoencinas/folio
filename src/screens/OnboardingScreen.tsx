@@ -124,6 +124,9 @@ export function OnboardingScreen() {
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={() => setStep(1)}
+              accessibilityRole="button"
+              accessibilityLabel="Paso 1: Moneda principal"
+              accessibilityState={{ selected: step === 1 }}
               style={[
                 styles.stepBox,
                 {
@@ -208,6 +211,7 @@ export function OnboardingScreen() {
                       striped={!selected && index % 2 === 1}
                       last={index === filteredCurrencies.length - 1}
                       onPress={() => setBaseCurrency(cur.code)}
+                      accessibilityState={{ selected }}
                       leading={
                         <InkTile
                           colors={colors}
@@ -444,13 +448,14 @@ const styles = StyleSheet.create({
   },
   stepBox: {
     flex: 1,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     borderWidth: 1,
     borderRadius: RADIUS.sm,
     paddingHorizontal: 10,
-    paddingVertical: 8,
+    paddingVertical: 10,
   },
   stepNum: {
     ...monoNum,

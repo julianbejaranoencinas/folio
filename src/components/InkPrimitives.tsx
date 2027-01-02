@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  AccessibilityState,
   StyleSheet,
   Text,
   TextStyle,
@@ -199,6 +200,8 @@ export function LedgerRow({
   last = false,
   striped = false,
   onPress,
+  accessibilityLabel,
+  accessibilityState,
 }: {
   title: string;
   subtitle?: string;
@@ -209,6 +212,8 @@ export function LedgerRow({
   last?: boolean;
   striped?: boolean;
   onPress?: () => void;
+  accessibilityLabel?: string;
+  accessibilityState?: AccessibilityState;
 }) {
   const content = (
     <View
@@ -241,7 +246,13 @@ export function LedgerRow({
 
   if (onPress) {
     return (
-      <TouchableOpacity activeOpacity={0.65} onPress={onPress}>
+      <TouchableOpacity
+        activeOpacity={0.65}
+        onPress={onPress}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        accessibilityState={accessibilityState}
+      >
         {content}
       </TouchableOpacity>
     );
@@ -354,6 +365,8 @@ export function InkButton({
       activeOpacity={0.78}
       disabled={disabled}
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
       style={[
         styles.button,
         {
@@ -386,6 +399,8 @@ export function Chip({
     <TouchableOpacity
       activeOpacity={0.72}
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
       style={[
         styles.chip,
         {
@@ -582,7 +597,9 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
   chip: {
-    paddingVertical: 7,
+    minHeight: 40,
+    justifyContent: 'center',
+    paddingVertical: 9,
     paddingHorizontal: 12,
     borderWidth: 1,
     borderRadius: RADIUS.sm,

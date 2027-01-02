@@ -19,8 +19,8 @@
 
 | # | Paso | Depende de | Verificación | Tamaño | Estado |
 |---|------|------------|--------------|--------|--------|
-| 2.1 | Subir objetivos táctiles a mínimo 48dp (botones de cabecera, cierre y pestañas) y chips a 40dp+ de alto, manteniendo el tamaño del glifo | — | Manual con una mano; `typecheck` | M | pendiente |
-| 2.2 | Etiquetas accesibles, rol y estado seleccionado en controles solo-icono, pestañas, chips y toggle de modo discreto | — | Recorrido con TalkBack: registrar un movimiento entero solo con lector | M | pendiente |
+| 2.1 | Subir objetivos táctiles a mínimo 48dp (botones de cabecera, cierre y pestañas) y chips a 40dp+ de alto, manteniendo el tamaño del glifo | — | Manual con una mano; `typecheck` | M | hecho |
+| 2.2 | Etiquetas accesibles, rol y estado seleccionado en controles solo-icono, pestañas, chips y toggle de modo discreto | — | Recorrido con TalkBack: registrar un movimiento entero solo con lector | M | hecho |
 
 **Checkpoint:** recorrido completo con TalkBack (sin memorizar el orden) y uso con una mano sin fallos repetidos.
 
@@ -69,6 +69,12 @@
 - 1.3 `hecho` — `retryLoad` en `AppContext` (recarga y limpia `loadError`; si falla lo vuelve a mostrar) y pantalla de error con texto claro, botón «Reintentar» y detalle técnico atenuado. Evidencia: `npm run typecheck` → exit 0. Prueba manual pendiente.
 
 **Checkpoint Fase 1:** `typecheck` en verde. Prueba manual en dispositivo pendiente dentro del APK de fase 3.
+
+### Fase 2
+- 2.1 `hecho` — botones de cabecera/cierre a 48×48 (Home 3, Registro 2, ajustes, cuenta, tasas, categorías, registro rápido); pestaña inferior con `minHeight: 48`, botón + 48×48; teclado del registro, selector de fecha, chips y píldoras con 40–48dp de alto; celdas de icono 48×48. Evidencia: `npm run typecheck` → exit 0; sin botones de 36/38dp en el código. Prueba manual con una mano pendiente en dispositivo.
+- 2.2 `hecho` — roles y estados: `Chip` (`role=button`, `selected`), `InkButton` (`role=button`, `disabled`), `LedgerRow` (`role=button` + props opcionales de estado/etiqueta), pestañas `role=tab` con `selected` y etiqueta legible, toggle discreto con `selected` en Inicio y Registro, botones de cierre con etiqueta, teclado del registro con etiquetas (borrar, multiplicar, etc.), selector de tipo `role=tab`, chips de cuenta/categoría con `selected`, checkbox de plantilla (`role=checkbox`, `checked`), campos con `accessibilityLabel`. Evidencia: `npm run typecheck` → exit 0. Prueba con TalkBack pendiente en dispositivo.
+
+**Checkpoint Fase 2:** `typecheck` en verde. Recorrido con TalkBack y prueba con una mano pendientes en dispositivo (APK de fase 3).
 
 ## Desviaciones
 
