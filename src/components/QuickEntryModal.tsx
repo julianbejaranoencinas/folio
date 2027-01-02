@@ -403,7 +403,7 @@ export function QuickEntryModal({
   const currencyMeta = getCurrencyMeta(srcAccount?.currency || settings.baseCurrency);
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <View
           style={[

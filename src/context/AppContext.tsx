@@ -65,6 +65,7 @@ interface AppContextValue {
   syncingRates: boolean;
   lastSyncMessage: string | null;
   refreshAll: () => Promise<void>;
+  retryLoad: () => Promise<void>;
   setThemeMode: (mode: ThemeMode) => Promise<void>;
   toggleDiscreet: () => Promise<void>;
   selectBaseCurrency: (code: string) => Promise<void>;
@@ -145,6 +146,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setTransactions(nextTx);
     setTemplates(nextTemplates);
   }, []);
+
+  const retryLoad = useCallback(async () => {
+    try {
+      await refreshAll();
+      setLoadError(null);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : 'No se pudieron cargar tus datos.');
+    }
+  }, [refreshAll]);
 
   useEffect(() => {
     let mounted = true;
@@ -388,6 +398,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       syncingRates,
       lastSyncMessage,
       refreshAll,
+      retryLoad,
       setThemeMode,
       toggleDiscreet,
       selectBaseCurrency,
@@ -423,6 +434,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       syncingRates,
       lastSyncMessage,
       refreshAll,
+      retryLoad,
       setThemeMode,
       toggleDiscreet,
       selectBaseCurrency,

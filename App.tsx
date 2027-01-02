@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   ActivityIndicator,
+  BackHandler,
   StyleSheet,
   Text,
   View,
@@ -9,7 +10,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { AccountModal } from './src/components/AccountModal';
 import { CategoryManagerModal } from './src/components/CategoryManagerModal';
-import { FolioSeal } from './src/components/InkPrimitives';
+import { FolioSeal, InkButton } from './src/components/InkPrimitives';
 import { AppTab, LedgerTabBar } from './src/components/LedgerTabBar';
 import { QuickEntryModal } from './src/components/QuickEntryModal';
 import { EditRateModal, RatesBoardModal } from './src/components/RatesModals';
@@ -26,7 +27,7 @@ import { TYPO } from './src/theme/paper';
 import { Account, Transaction } from './src/types/finance';
 
 function FolioAppShell() {
-  const { isReady, loadError, settings, colors, isDark } = useApp();
+  const { isReady, loadError, settings, colors, isDark, retryLoad } = useApp();
 
   const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [quickAddOpen, setQuickAddOpen] = useState(false);
@@ -46,6 +47,30 @@ function FolioAppShell() {
     // Espera a que termine de cerrarse la hoja de ajustes antes de abrir la de categorías
     setTimeout(() => setCategoriesOpen(true), 320);
   };
+
+  const [retrying, setRetrying] = useState(false);
+
+  // Atrás desde una pestaña secundaria vuelve a Inicio antes de salir de la app.
+  // Con una hoja abierta, el propio Modal captura Atrás mediante onRequestClose.
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (activeTab !== 'home') {
+        setActiveTab('home');
+        return true;
+      }
+      return false;
+    });
+    return () => subscription.remove();
+  }, [activeTab]);
+
+  const handleRetry = useCallback(async () => {
+    setRetrying(true);
+    try {
+      await retryLoad();
+    } finally {
+      setRetrying(false);
+    }
+  }, [retryLoad]);
 
   if (!isReady) {
     return (
@@ -68,10 +93,21 @@ function FolioAppShell() {
         edges={['top', 'left', 'right']}
         style={[styles.center, { backgroundColor: colors.bg }]}
       >
+        <FolioSeal colors={colors} size={44} />
         <Text style={[styles.errorTitle, { color: colors.expense }]}>
           No se pudieron cargar tus datos
         </Text>
-        <Text style={[styles.loadingText, { color: colors.muted }]}>{loadError}</Text>
+        <Text style={[styles.loadingText, { color: colors.muted }]}>
+          Inténtalo de nuevo. Si sigue fallando, cierra la app y vuelve a abrirla.
+        </Text>
+        <InkButton
+          label={retrying ? 'Reintentando...' : 'Reintentar'}
+          onPress={() => void handleRetry()}
+          colors={colors}
+          disabled={retrying}
+          style={styles.retryButton}
+        />
+        <Text style={[styles.errorDetail, { color: colors.muted }]}>{loadError}</Text>
       </SafeAreaView>
     );
   }
@@ -221,5 +257,16 @@ const styles = StyleSheet.create({
     fontFamily: TYPO.serif,
     fontSize: 22,
     fontWeight: '700',
+  },
+  retryButton: {
+    marginTop: 8,
+    minWidth: 160,
+    paddingHorizontal: 24,
+  },
+  errorDetail: {
+    fontFamily: TYPO.mono,
+    fontSize: 10,
+    textAlign: 'center',
+    opacity: 0.7,
   },
 });

@@ -1,0 +1,75 @@
+# Plan: Mejoras de la auditoría de diseño de Folio
+
+**Objetivo:** corregir los hallazgos F1–F12 de la auditoría de diseño (Atrás de Android, destinos sin contenido, objetivos táctiles, accesibilidad, error de carga, formularios, filtros, límite de 500 movimientos, tipografía, ajustes ocultos y pulido de textos/filas).
+**Criterios de éxito:** checklist F1–F12 cerrado o descartado con motivo aquí registrado; `npm run typecheck` en verde en cada fase; checks de PR en verde; build de APK en verde tras cada merge a `main`; pruebas manuales en dispositivo (Atrás, TalkBack, letra grande, uso con una mano).
+**Supuestos:** se mantiene la identidad visual de papel; trabajo por rama + PR por fase (merge a `main` solo con checks en verde); no se instala nada nuevo sin aprobación previa; el build de APK sigue publicándose solo al fusionar a `main` (el workflow de prueba previa no forma parte de este plan).
+**Riesgos principales:** el manejo global de Atrás puede interferir con el `Modal` de React Native; paginar movimientos puede afectar totales mensuales calculados sobre el subconjunto cargado; TalkBack y escala de letra solo se verifican en dispositivo real.
+
+## Fase 1 — Comportamiento Android básico (Atrás y reintento de carga)
+
+| # | Paso | Depende de | Verificación | Tamaño | Estado |
+|---|------|------------|--------------|--------|--------|
+| 1.1 | Añadir `onRequestClose` a los 5 modales que no lo tienen (QuickEntry, Cuenta, Tasas x2, Ajustes rápidos) | — | Manual en dispositivo: Atrás cierra cada hoja; `typecheck` | M | hecho |
+| 1.2 | En la carcasa (`App.tsx`): Atrás cierra la hoja abierta; si no hay hoja y la pestaña no es Inicio, vuelve a Inicio | 1.1 | Manual: Atrás desde Plan/Análisis/Registro vuelve a Inicio sin salir de la app | M | hecho |
+| 1.3 | Pantalla de error de carga: texto claro + botón «Reintentar» que llama `refreshAll` y limpia `loadError` al recuperarse | — | Manual forzando fallo de carga; `typecheck` | S | hecho |
+
+**Checkpoint:** `typecheck` limpio, checks de PR en verde y checklist manual de Atrás/reintento superada antes de fusionar.
+
+## Fase 2 — Objetivos táctiles y accesibilidad
+
+| # | Paso | Depende de | Verificación | Tamaño | Estado |
+|---|------|------------|--------------|--------|--------|
+| 2.1 | Subir objetivos táctiles a mínimo 48dp (botones de cabecera, cierre y pestañas) y chips a 40dp+ de alto, manteniendo el tamaño del glifo | — | Manual con una mano; `typecheck` | M | pendiente |
+| 2.2 | Etiquetas accesibles, rol y estado seleccionado en controles solo-icono, pestañas, chips y toggle de modo discreto | — | Recorrido con TalkBack: registrar un movimiento entero solo con lector | M | pendiente |
+
+**Checkpoint:** recorrido completo con TalkBack (sin memorizar el orden) y uso con una mano sin fallos repetidos.
+
+## Fase 3 — Legibilidad y lenguaje común
+
+| # | Paso | Depende de | Verificación | Tamaño | Estado |
+|---|------|------------|--------------|--------|--------|
+| 3.1 | Suelo legible de tipografía en etiquetas (KPI, pestañas, sellos) y filas de movimientos con hasta 2 líneas | 2.1 | Manual con la escala de letra del sistema al máximo: sin recortes en montos | M | pendiente |
+| 3.2 | Unificar términos: un solo nombre para movimiento en toda la app, sellos `TRASP.`/`MANUAL`/`AUTO` explicados o sustituidos | — | Revisión visual pantalla a pantalla; `typecheck` | S | pendiente |
+
+**Checkpoint:** prueba con letra grande superada y glosario de términos aplicado en Inicio, Registro y tasas.
+
+## Fase 4 — Destinos Plan y Análisis (decisión previa obligatoria)
+
+| # | Paso | Depende de | Verificación | Tamaño | Estado |
+|---|------|------------|--------------|--------|--------|
+| 4.0 | Decisión del usuario: versión mínima funcional vs. insignia «Pronto» fuera del camino principal | — | Decisión anotada en «Desviaciones» | S | pendiente |
+| 4.1 | Aplicar la decisión: si «Pronto», insignia en pestañas, filas no pulsables y cambiar la campana del mapa de calor por un glifo de calendario; si «mínima», replanificar esta fase con alcance cerrado antes de codificar | 4.0 | Manual: primera visita sin callejón confuso; `typecheck` | S/M | pendiente |
+
+**Checkpoint:** un visitante nuevo entiende en segundos que Plan/Análisis aún no existen o encuentra la versión mínima usable.
+
+## Fase 5 — Formularios, filtros y límite de datos
+
+| # | Paso | Depende de | Verificación | Tamaño | Estado |
+|---|------|------------|--------------|--------|--------|
+| 5.1 | Validación en línea junto al campo (monto, cuenta, saldos) y botón Guardar deshabilitado hasta válido en registro rápido, cuenta y onboarding | 2.2 | Manual: casos inválidos muestran error junto al campo, sin alertas genéricas | L | pendiente |
+| 5.2 | Filtros del Registro: un desplegable «Filtrar» para cuenta/categoría y etiquetas de filtros activos con la cuenta de resultados | 3.1 | Manual: búsqueda + filtros activos visibles y quitables | M | pendiente |
+| 5.3 | Límite silencioso de 500 movimientos: spike sobre las consultas (totales del mes incluidos) y luego paginación/carga bajo demanda o aviso visible del límite | spike | Manual: buscar un movimiento antiguo o ver el aviso; totales del mes correctos | M/L | pendiente |
+
+**Checkpoint:** sin alertas genéricas al guardar, filtros resumidos y límite de datos explícito o eliminado.
+
+## Fase 6 — Ajustes honestos (sin controles fantasma)
+
+| # | Paso | Depende de | Verificación | Tamaño | Estado |
+|---|------|------------|--------------|--------|--------|
+| 6.1 | Spike: qué campos de ajustes (biometría, notificaciones, alertas de presupuesto) se usan de verdad hoy | — | Lista de campos con/sin uso anotada aquí | S | pendiente |
+| 6.2 | Según el spike y decisión del usuario: mostrar los controles reales en Ajustes rápidos (incluido modo discreto) o retirar campos y promesas del README | 6.1 | Manual: cada ajuste visible hace exactamente lo que dice | M | pendiente |
+
+**Checkpoint:** no queda ningún ajuste visible sin efecto ni ninguna promesa sin control.
+
+## Registro de avance
+
+### Fase 1
+- 1.1 `hecho` — `onRequestClose={onClose}` en QuickEntryModal:406, AccountModal:112, RatesModals:33 y 145, PlaceholderTabs:206. Evidencia: `npm run typecheck` → exit 0. Prueba manual en dispositivo pendiente (se hará con el APK de la fase 3).
+- 1.2 `hecho` — `BackHandler` en `App.tsx`: con una hoja abierta el `Modal` captura Atrás vía `onRequestClose`; sin hoja y en pestaña distinta de Inicio vuelve a Inicio. Evidencia: `npm run typecheck` → exit 0. Prueba manual pendiente.
+- 1.3 `hecho` — `retryLoad` en `AppContext` (recarga y limpia `loadError`; si falla lo vuelve a mostrar) y pantalla de error con texto claro, botón «Reintentar» y detalle técnico atenuado. Evidencia: `npm run typecheck` → exit 0. Prueba manual pendiente.
+
+**Checkpoint Fase 1:** `typecheck` en verde. Prueba manual en dispositivo pendiente dentro del APK de fase 3.
+
+## Desviaciones
+
+- 2027-01-02 — Por indicación del usuario no se compila hasta la fase 3. Las fases 1–3 se acumulan en la rama `fix/auditoria-fases-1-3` (PR en borrador, sin fusionar a `main`) y el build/Release se hará al cerrar la fase 3.

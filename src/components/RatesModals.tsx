@@ -30,7 +30,7 @@ export function RatesBoardModal({
   const insets = useSafeAreaInsets();
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <View
           style={[
@@ -138,7 +138,12 @@ export function EditRateModal({
   };
 
   return (
-    <Modal visible={editingRate !== null} animationType="fade" transparent>
+    <Modal
+      visible={editingRate !== null}
+      animationType="fade"
+      transparent
+      onRequestClose={onClose}
+    >
       <View style={styles.centerBackdrop}>
         <PaperCard colors={colors} accentTone="brass">
           <View style={styles.dialogInner}>
