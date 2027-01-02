@@ -77,7 +77,7 @@ export function TransactionRowItem({
       }
       metaBadge={
         tx.type === 'transfer' ? (
-          <StampBadge label="TRASP." colors={colors} tone="accent" />
+          <StampBadge label="TRANSFERENCIA" colors={colors} tone="accent" />
         ) : undefined
       }
       right={

@@ -124,6 +124,9 @@ export function OnboardingScreen() {
             <TouchableOpacity
               activeOpacity={0.7}
               onPress={() => setStep(1)}
+              accessibilityRole="button"
+              accessibilityLabel="Paso 1: Moneda principal"
+              accessibilityState={{ selected: step === 1 }}
               style={[
                 styles.stepBox,
                 {
@@ -193,7 +196,7 @@ export function OnboardingScreen() {
             <ScrollView contentContainerStyle={styles.listContent}>
               <PaperCard colors={colors} accentTone="accent">
                 <SectionHeader
-                  title="Registro de monedas"
+                  title="Elige tu moneda"
                   subtitle={`${filteredCurrencies.length} divisas disponibles`}
                   colors={colors}
                   accentTone="accent"
@@ -208,6 +211,7 @@ export function OnboardingScreen() {
                       striped={!selected && index % 2 === 1}
                       last={index === filteredCurrencies.length - 1}
                       onPress={() => setBaseCurrency(cur.code)}
+                      accessibilityState={{ selected }}
                       leading={
                         <InkTile
                           colors={colors}
@@ -292,7 +296,7 @@ export function OnboardingScreen() {
                       tone="income"
                     />
                   </View>
-                  <Text style={[styles.previewName, { color: colors.ink }]} numberOfLines={1}>
+                  <Text style={[styles.previewName, { color: colors.ink }]} numberOfLines={2}>
                     {accountName.trim() || 'Nueva cuenta'}
                   </Text>
                   <DoubleRule colors={colors} tone="rule" style={styles.previewRule} />
@@ -422,7 +426,7 @@ const styles = StyleSheet.create({
   },
   kicker: {
     fontFamily: TYPO.mono,
-    fontSize: 9,
+    fontSize: 11,
     letterSpacing: 1.5,
     fontWeight: '700',
     marginBottom: 2,
@@ -444,13 +448,14 @@ const styles = StyleSheet.create({
   },
   stepBox: {
     flex: 1,
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     borderWidth: 1,
     borderRadius: RADIUS.sm,
     paddingHorizontal: 10,
-    paddingVertical: 8,
+    paddingVertical: 10,
   },
   stepNum: {
     ...monoNum,
@@ -459,7 +464,7 @@ const styles = StyleSheet.create({
   },
   stepLabel: {
     fontFamily: TYPO.sans,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 1.1,
     fontWeight: '700',
   },
@@ -536,7 +541,7 @@ const styles = StyleSheet.create({
   },
   previewKicker: {
     fontFamily: TYPO.mono,
-    fontSize: 9,
+    fontSize: 11,
     letterSpacing: 1.2,
     fontWeight: '700',
   },
@@ -555,7 +560,7 @@ const styles = StyleSheet.create({
   },
   previewBalLabel: {
     fontFamily: TYPO.mono,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 1,
     fontWeight: '600',
   },
@@ -568,7 +573,7 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     fontFamily: TYPO.mono,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 1.2,
     fontWeight: '700',
     marginBottom: 7,

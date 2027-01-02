@@ -30,7 +30,7 @@ export function RatesBoardModal({
   const insets = useSafeAreaInsets();
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <View
           style={[
@@ -60,6 +60,8 @@ export function RatesBoardModal({
                 { borderColor: colors.borderStrong, backgroundColor: colors.bg },
               ]}
               onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel="Cerrar tipo de cambio"
             >
               <X size={18} color={colors.ink} />
             </TouchableOpacity>
@@ -74,13 +76,13 @@ export function RatesBoardModal({
                     <LedgerRow
                       key={rate.code}
                       title={`${rate.code} — ${meta.name}`}
-                      subtitle="Toca para editar la tasa"
+                      subtitle={`${rate.isManual ? 'Tasa fija' : 'Tasa automática'} · Toca para editar`}
                       colors={colors}
                       striped={idx % 2 === 1}
                       last={idx === arr.length - 1}
                       metaBadge={
                         <StampBadge
-                          label={rate.isManual ? 'MANUAL' : 'AUTO'}
+                          label={rate.isManual ? 'FIJA' : 'AUTO'}
                           colors={colors}
                           tone={rate.isManual ? 'brass' : 'accent'}
                         />
@@ -138,7 +140,12 @@ export function EditRateModal({
   };
 
   return (
-    <Modal visible={editingRate !== null} animationType="fade" transparent>
+    <Modal
+      visible={editingRate !== null}
+      animationType="fade"
+      transparent
+      onRequestClose={onClose}
+    >
       <View style={styles.centerBackdrop}>
         <PaperCard colors={colors} accentTone="brass">
           <View style={styles.dialogInner}>
@@ -146,7 +153,7 @@ export function EditRateModal({
               <Text style={[styles.title, { color: colors.ink }]}>
                 Tasa fija · {editingRate?.code}
               </Text>
-              <StampBadge label="MANUAL" colors={colors} tone="brass" />
+              <StampBadge label="FIJA" colors={colors} tone="brass" />
             </View>
             <Text style={[styles.dialogSub, { color: colors.inkSoft }]}>
               ¿Cuántos {editingRate?.code} equivalen a 1 {settings.baseCurrency}?
@@ -179,7 +186,11 @@ export function EditRateModal({
                 style={styles.flex}
               />
             </View>
-            <TouchableOpacity style={styles.cancelLink} onPress={onClose}>
+            <TouchableOpacity
+              style={styles.cancelLink}
+              onPress={onClose}
+              accessibilityRole="button"
+            >
               <Text style={[styles.cancelLinkText, { color: colors.muted }]}>Cancelar</Text>
             </TouchableOpacity>
           </View>
@@ -220,7 +231,7 @@ const styles = StyleSheet.create({
   },
   kicker: {
     fontFamily: TYPO.mono,
-    fontSize: 9,
+    fontSize: 11,
     letterSpacing: 1.4,
     fontWeight: '700',
     marginBottom: 2,
@@ -231,8 +242,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   iconBtn: {
-    width: 38,
-    height: 38,
+    width: 48,
+    height: 48,
     borderWidth: 1,
     borderBottomWidth: 2.5,
     borderRadius: RADIUS.sm,
@@ -280,6 +291,8 @@ const styles = StyleSheet.create({
   },
   cancelLink: {
     alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 48,
     paddingVertical: 6,
   },
   cancelLinkText: {

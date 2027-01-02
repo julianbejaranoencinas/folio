@@ -203,7 +203,7 @@ export function QuickSettingsModal({
   ];
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <View
           style={[
@@ -231,6 +231,8 @@ export function QuickSettingsModal({
                 { borderColor: colors.borderStrong, backgroundColor: colors.bg },
               ]}
               onPress={onClose}
+              accessibilityRole="button"
+              accessibilityLabel="Cerrar ajustes"
             >
               <X size={18} color={colors.ink} />
             </TouchableOpacity>
@@ -273,6 +275,7 @@ export function QuickSettingsModal({
                     striped={!active && idx % 2 === 1}
                     last={idx === CURRENCIES.length - 1}
                     onPress={() => void selectBaseCurrency(cur.code)}
+                    accessibilityState={{ selected: active }}
                     right={
                       active ? (
                         <View
@@ -353,7 +356,7 @@ const styles = StyleSheet.create({
   },
   kicker: {
     fontFamily: TYPO.mono,
-    fontSize: 9.5,
+    fontSize: 11,
     letterSpacing: 1.4,
     fontWeight: '700',
   },
@@ -391,8 +394,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   iconBtn: {
-    width: 38,
-    height: 38,
+    width: 48,
+    height: 48,
     borderWidth: 1,
     borderBottomWidth: 2.5,
     borderRadius: RADIUS.sm,

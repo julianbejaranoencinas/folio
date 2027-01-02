@@ -109,7 +109,7 @@ export function AccountModal({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent>
+    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <View
           style={[
@@ -143,6 +143,7 @@ export function AccountModal({
                     { borderColor: colors.expense, backgroundColor: colors.expenseBg },
                   ]}
                   onPress={handleArchive}
+                  accessibilityRole="button"
                   accessibilityLabel="Archivar cuenta"
                 >
                   <Archive size={16} color={colors.expense} />
@@ -154,6 +155,8 @@ export function AccountModal({
                   { borderColor: colors.borderStrong, backgroundColor: colors.bg },
                 ]}
                 onPress={onClose}
+                accessibilityRole="button"
+                accessibilityLabel="Cerrar cuenta"
               >
                 <X size={18} color={colors.ink} />
               </TouchableOpacity>
@@ -277,7 +280,7 @@ const styles = StyleSheet.create({
   },
   kicker: {
     fontFamily: TYPO.mono,
-    fontSize: 9,
+    fontSize: 11,
     letterSpacing: 1.4,
     fontWeight: '700',
     marginBottom: 2,
@@ -288,8 +291,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   iconBtn: {
-    width: 38,
-    height: 38,
+    width: 48,
+    height: 48,
     borderWidth: 1,
     borderBottomWidth: 2.5,
     borderRadius: RADIUS.sm,
@@ -305,7 +308,7 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     fontFamily: TYPO.mono,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 1.2,
     fontWeight: '700',
     marginBottom: 7,

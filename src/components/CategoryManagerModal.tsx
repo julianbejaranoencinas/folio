@@ -207,6 +207,7 @@ export function CategoryManagerModal({
                 { borderColor: colors.borderStrong, backgroundColor: colors.bg },
               ]}
               onPress={onClose}
+              accessibilityRole="button"
               accessibilityLabel="Cerrar categorías"
             >
               <X size={18} color={colors.ink} />
@@ -284,6 +285,8 @@ export function CategoryManagerModal({
                 <TouchableOpacity
                   activeOpacity={0.7}
                   onPress={closeForm}
+                  accessibilityRole="button"
+                  hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                   style={styles.backRow}
                 >
                   <ChevronLeft size={16} color={colors.ink} />
@@ -338,7 +341,9 @@ export function CategoryManagerModal({
                             key={iconName}
                             activeOpacity={0.7}
                             onPress={() => setIcon(iconName)}
+                            accessibilityRole="button"
                             accessibilityLabel={`Icono ${iconName}`}
+                            accessibilityState={{ selected }}
                             style={[
                               styles.iconCell,
                               {
@@ -381,6 +386,8 @@ export function CategoryManagerModal({
                         onPress={() => {
                           void handleDeletePress();
                         }}
+                        accessibilityRole="button"
+                        accessibilityState={{ disabled: saving }}
                         style={[
                           styles.deleteBtn,
                           {
@@ -439,8 +446,8 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   iconBtn: {
-    width: 38,
-    height: 38,
+    width: 48,
+    height: 48,
     borderWidth: 1,
     borderBottomWidth: 2.5,
     borderRadius: RADIUS.sm,
@@ -469,7 +476,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     alignSelf: 'flex-start',
-    paddingVertical: 2,
+    minHeight: 44,
+    paddingVertical: 8,
   },
   backText: {
     fontFamily: TYPO.sans,
@@ -481,7 +489,7 @@ const styles = StyleSheet.create({
   },
   fieldLabel: {
     fontFamily: TYPO.mono,
-    fontSize: 10,
+    fontSize: 11,
     letterSpacing: 1.2,
     fontWeight: '700',
     marginBottom: 7,
@@ -519,8 +527,8 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   iconCell: {
-    width: 42,
-    height: 42,
+    width: 48,
+    height: 48,
     borderWidth: 1,
     borderRadius: RADIUS.sm,
     alignItems: 'center',
@@ -534,6 +542,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
+    minHeight: 48,
     marginTop: 12,
     paddingVertical: 12,
     paddingHorizontal: 16,
